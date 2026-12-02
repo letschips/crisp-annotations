@@ -62,7 +62,7 @@ import { annotationsEntitled, applyEntitlement, onEntitlementChange } from "./en
 // Every gate calls this module function, not a method that could be replaced on the instance.
 function requireEntitled(plugin: object, feature: string): boolean {
   if (annotationsEntitled(plugin)) return true;
-  new Notice(`🔒 ${feature}需要激活 Crisp Annotations，请在插件设置中输入 Crisp 授权码。`);
+  new Notice(t(`🔒 ${feature}需要激活 Crisp Annotations，请在插件设置中输入 Crisp 授权码。`, `🔒 ${feature} requires activating Crisp Annotations. Enter your Crisp license key in the plugin settings.`));
   return false;
 }
 import { findPulseMemoApi, sendAnnotationToPulse } from "./pulse-memo";
@@ -112,6 +112,7 @@ import {
 } from "./annotation-navigation";
 import { findClosestVisibleAnnotationIndex } from "./reading-position";
 import { formatAnnotationsSummary } from "./export-summary";
+import { t } from "./i18n";
 
 interface ReadingSourceIndex {
   annotations: AnnotationMatch[];
@@ -141,11 +142,11 @@ export default class CrispAnnotationsPlugin extends Plugin {
     if (raw !== undefined) return;
     const result = await preserveUnreadableData(this.app.vault.adapter, `${this.manifest.dir}/data.json`);
     if (result.state === "preserved") {
-      new Notice(`Crisp Annotations 的设置文件无法读取，已备份为 ${result.backupPath.split("/").pop()} 并恢复默认设置。`, 12000);
+      new Notice(t(`Crisp Annotations 的设置文件无法读取，已备份为 ${result.backupPath.split("/").pop()} 并恢复默认设置。`, `Crisp Annotations: the settings file couldn't be read. It was backed up as ${result.backupPath.split("/").pop()} and defaults were restored.`), 12000);
     } else if (result.state === "failed") {
       this.dataWriteBlocked = true;
       console.error("Crisp Annotations could not back up unreadable data.json", result.error);
-      new Notice("Crisp Annotations 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。", 0);
+      new Notice(t("Crisp Annotations 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。", "Crisp Annotations: the settings file couldn't be read or backed up. To protect the original file, settings won't be saved in this session."), 0);
     }
   }
   settings: CrispAnnotationsSettings = { ...DEFAULT_SETTINGS };
@@ -308,27 +309,27 @@ export default class CrispAnnotationsPlugin extends Plugin {
 
     this.addCommand({
       id: "add-or-edit-annotation",
-      name: "Add or edit annotation (添加或编辑标注)",
+      name: t("Add or edit annotation (添加或编辑标注)", "Add or edit annotation"),
       editorCallback: (editor) => this.openAnnotationModal(editor),
     });
     this.addCommand({
       id: "remove-annotation",
-      name: "Remove annotation (删除标注)",
+      name: t("Remove annotation (删除标注)", "Remove annotation"),
       editorCallback: (editor) => this.removeAnnotation(editor),
     });
     this.addCommand({
       id: "open-annotation-outline",
-      name: "Open annotation center (打开标注中心)",
+      name: t("Open annotation center (打开标注中心)", "Open annotation center"),
       callback: () => this.openAnnotationOutline(),
     });
     this.addCommand({
       id: "add-quick-annotation",
-      name: "Quick annotation (快速标注)",
+      name: t("Quick annotation (快速标注)", "Quick annotation"),
       editorCallback: (editor) => this.openQuickAnnotationModal(editor),
     });
     this.addCommand({
       id: "export-annotations-summary",
-      name: "Export annotations summary to clipboard (导出标注汇总)",
+      name: t("Export annotations summary to clipboard (导出标注汇总)", "Export annotations summary to clipboard"),
       // Read-only, so it also works from Reading view where editor commands are hidden.
       checkCallback: (checking) => {
         const context = this.getMarkdownContext(this.app.workspace.activeLeaf);
@@ -343,7 +344,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     });
     this.addCommand({
       id: "move-selection-to-drafts",
-      name: "Move selection to drafts (移入草稿)",
+      name: t("Move selection to drafts (移入草稿)", "Move selection to drafts"),
       editorCheckCallback: (checking, editor, context) => {
         if (!annotationsEntitled(this) || !editor.getSelection().trim() || !context.file) return false;
         if (!checking) void this.moveSelectionToDrafts(editor, context.file);
@@ -352,21 +353,21 @@ export default class CrispAnnotationsPlugin extends Plugin {
     });
     this.addCommand({
       id: "toggle-active-recall-mode",
-      name: "Toggle active recall / mask mode (切换批注遮罩自测模式)",
+      name: t("Toggle active recall / mask mode (切换批注遮罩自测模式)", "Toggle active recall / mask mode"),
       callback: () => {
-        if (!requireEntitled(this, "遮罩自测模式")) return;
+        if (!requireEntitled(this, t("遮罩自测模式", "Active recall mask mode"))) return;
         void this.setRecallMode(!this.settings.recallMode, true);
       },
     });
     this.addCommand({
       id: "previous-annotation",
-      name: "Go to previous annotation (跳转到上一条标注)",
+      name: t("Go to previous annotation (跳转到上一条标注)", "Go to previous annotation"),
       hotkeys: [{ modifiers: ["Mod", "Alt"], key: "ArrowUp" }],
       callback: () => this.navigateAdjacentAnnotation("previous"),
     });
     this.addCommand({
       id: "next-annotation",
-      name: "Go to next annotation (跳转到下一条标注)",
+      name: t("Go to next annotation (跳转到下一条标注)", "Go to next annotation"),
       hotkeys: [{ modifiers: ["Mod", "Alt"], key: "ArrowDown" }],
       callback: () => this.navigateAdjacentAnnotation("next"),
     });
@@ -383,7 +384,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       const file = info.file;
       if (file && editor.getSelection().trim()) {
         menu.addItem((item) => item
-          .setTitle("移入草稿")
+          .setTitle(t(t("移入草稿", "Move to drafts"), "Move to drafts"))
           .setIcon("archive")
           .setSection("action")
           .onClick(() => { void this.moveSelectionToDrafts(editor, file); }));
@@ -489,10 +490,10 @@ export default class CrispAnnotationsPlugin extends Plugin {
 
   /** Saves the selection as a draft first; the note is changed only once the draft is on disk. */
   private async moveSelectionToDrafts(editor: Editor, file: { path: string }): Promise<boolean> {
-    if (!requireEntitled(this, "草稿")) return false;
+    if (!requireEntitled(this, t("草稿", "Drafts"))) return false;
     const text = editor.getSelection();
     if (!text.trim()) {
-      new Notice("请先选中要移入草稿的文字。");
+      new Notice(t("请先选中要移入草稿的文字。", "Select the text to move to drafts first."));
       return false;
     }
     const from = editor.getCursor("from");
@@ -505,18 +506,18 @@ export default class CrispAnnotationsPlugin extends Plugin {
     } catch (error) {
       this.drafts = previous;
       console.error("Crisp Annotations could not save the draft", error);
-      new Notice("草稿没能保存，正文没有改动。");
+      new Notice(t("草稿没能保存，正文没有改动。", "Couldn't save the draft. The note is unchanged."));
       return false;
     }
     this.rerenderOutlineViews();
     if (editor.getValue() !== before) {
-      new Notice("保存草稿时正文有改动，这段原文没有删除，草稿已保存。");
+      new Notice(t("保存草稿时正文有改动，这段原文没有删除，草稿已保存。", "The note changed while saving the draft. The original text wasn't removed, and the draft was saved."));
       return false;
     }
     // One edit, so a single undo restores the paragraph together with its surrounding line breaks.
     const range = draftCutRange(before, editor.posToOffset(from), editor.posToOffset(to));
     editor.replaceRange("", editor.offsetToPos(range.from), editor.offsetToPos(range.to));
-    new Notice("已移入草稿");
+    new Notice(t("已移入草稿", "Moved to drafts"));
     return true;
   }
 
@@ -525,7 +526,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     if (!draft) return;
     if (action === "copy") {
       await navigator.clipboard.writeText(draft.text);
-      new Notice("已复制草稿");
+      new Notice(t("已复制草稿", "Draft copied"));
       return;
     }
     if (action === "insert") {
@@ -536,7 +537,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       ));
       const editor = (leaf?.view as { editor?: Editor } | undefined)?.editor;
       if (!editor) {
-        new Notice("先打开这篇笔记，再插回草稿。");
+        new Notice(t("先打开这篇笔记，再插回草稿。", "Open this note first, then insert the draft."));
         return;
       }
       editor.replaceSelection(draft.text);
@@ -549,7 +550,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     } catch (error) {
       this.drafts = previous;
       console.error("Crisp Annotations could not save drafts", error);
-      new Notice(action === "insert" ? "已插回正文，但草稿没能从列表移除。" : "草稿没能删除，请稍后再试。");
+      new Notice(action === "insert" ? t("已插回正文，但草稿没能从列表移除。", "Inserted into the note, but the draft couldn't be removed from the list.") : t(t("草稿没能删除，请稍后再试。", "Couldn't delete the draft. Try again later."), "Couldn't delete the draft. Try again later."));
     }
     this.rerenderOutlineViews();
   }
@@ -603,8 +604,8 @@ export default class CrispAnnotationsPlugin extends Plugin {
     this.app.workspace.updateOptions();
     if (announce) {
       new Notice(enabled
-        ? "💡 Crisp Annotations: 已开启自测遮罩模式（点击批注揭晓）"
-        : "👁️ Crisp Annotations: 已退出自测遮罩模式（显示所有批注）");
+        ? t("💡 Crisp Annotations: 已开启自测遮罩模式（点击批注揭晓）", "💡 Crisp Annotations: active recall mask mode on (click an annotation to reveal)")
+        : t("👁️ Crisp Annotations: 已退出自测遮罩模式（显示所有批注）", "👁️ Crisp Annotations: active recall mask mode off (all annotations shown)"));
     }
   }
 
@@ -772,7 +773,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 
   ensureLicenseActivated(): Promise<boolean> {
-    return Promise.resolve(requireEntitled(this, "标注"));
+    return Promise.resolve(requireEntitled(this, t("标注", "Annotations")));
   }
 
   /** Verifies the saved code online and applies the result; used by the settings tab. */
@@ -839,18 +840,18 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 
   private async openAnnotationModal(editor: Editor): Promise<void> {
-    if (!requireEntitled(this, "添加或编辑标注")) return;
+    if (!requireEntitled(this, t("添加或编辑标注", "Adding or editing annotations"))) return;
     const source = editor.getValue();
     const cursorOffset = editor.posToOffset(editor.getCursor());
     const existing = findAnnotationAt(source, cursorOffset);
     const rawTarget = existing?.target ?? editor.getSelection();
     if (!rawTarget) {
-      new Notice("请先选中文字，或将光标放在标注内。");
+      new Notice(t("请先选中文字，或将光标放在标注内。", "Select some text, or place the cursor inside an annotation."));
       return;
     }
     const { target, leadingTrim, trailingTrim } = normalizeAnnotationTarget(rawTarget);
     if (!target) {
-      new Notice("请先选中文字，或将光标放在标注内。");
+      new Notice(t("请先选中文字，或将光标放在标注内。", "Select some text, or place the cursor inside an annotation."));
       return;
     }
     const validation = validateAnnotationTarget(target);
@@ -1017,11 +1018,11 @@ export default class CrispAnnotationsPlugin extends Plugin {
     filePath: string,
     wrapper: HTMLElement,
   ): Promise<void> {
-    if (!requireEntitled(this, "编辑标注")) return;
+    if (!requireEntitled(this, t("编辑标注", "Editing annotations"))) return;
     const leaf = this.findMarkdownLeaf(filePath, wrapper);
     const editor = (leaf?.view as { editor?: Editor } | undefined)?.editor;
     if (!leaf || !editor) {
-      new Notice("无法打开这条标注所在的文档。");
+      new Notice(t("无法打开这条标注所在的文档。", "Couldn't open the document that contains this annotation."));
       return;
     }
     const annotations = this.getReadingSourceIndex(editor).annotations;
@@ -1051,7 +1052,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       reference = matches.length === 1 ? matches[0] : undefined;
     }
     if (!reference) {
-      new Notice("无法准确定位这条标注，请从标注中心重试。");
+      new Notice(t("无法准确定位这条标注，请从标注中心重试。", "Couldn't locate this annotation. Try again from the annotation center."));
       return;
     }
     await this.handleOutlineAction("edit", {
@@ -1065,14 +1066,14 @@ export default class CrispAnnotationsPlugin extends Plugin {
     action: OutlineAnnotationAction,
     context: OutlineAnnotationContext,
   ): Promise<void> {
-    if (!requireEntitled(this, "标注操作")) return;
+    if (!requireEntitled(this, t("标注操作", "Annotation actions"))) return;
     if (action === "copy") {
       const text = `${context.annotation.target}\n${context.annotation.spec.note}`;
       try {
         await navigator.clipboard.writeText(text);
-        new Notice("已复制标注内容。");
+        new Notice(t("已复制标注内容。", "Annotation copied."));
       } catch {
-        new Notice("复制标注内容失败。");
+        new Notice(t("复制标注内容失败。", "Couldn't copy the annotation."));
       }
       return;
     }
@@ -1087,7 +1088,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
     );
     if (action === "edit") {
       if (!editorContext) {
-        new Notice("无法打开这条标注所在的文档。");
+        new Notice(t("无法打开这条标注所在的文档。", "Couldn't open the document that contains this annotation."));
         return;
       }
       const annotation = findReferencedAnnotation(
@@ -1095,7 +1096,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
         context.annotation,
       );
       if (!annotation) {
-        new Notice("标注内容已经变化，请刷新标注中心后重试。");
+        new Notice(t("标注内容已经变化，请刷新标注中心后重试。", "The annotation has changed. Refresh the annotation center and try again."));
         return;
       }
       editorContext.editor.setCursor(
@@ -1109,7 +1110,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       const source = editorContext.editor.getValue();
       const annotation = findReferencedAnnotation(source, context.annotation);
       if (!annotation) {
-        new Notice("标注内容已经变化，请刷新标注中心后重试。");
+        new Notice(t("标注内容已经变化，请刷新标注中心后重试。", "The annotation has changed. Refresh the annotation center and try again."));
         return;
       }
       const replacement = action === "remove"
@@ -1138,7 +1139,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       ? this.app.vault.getFileByPath(context.filePath)
       : null;
     if (!file) {
-      new Notice("无法找到这条标注所在的文档。");
+      new Notice(t("无法找到这条标注所在的文档。", "Couldn't find the document that contains this annotation."));
       return;
     }
     let changed = false;
@@ -1155,7 +1156,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       return transformed;
     });
     if (!changed) {
-      new Notice("标注内容已经变化，请刷新标注中心后重试。");
+      new Notice(t("标注内容已经变化，请刷新标注中心后重试。", "The annotation has changed. Refresh the annotation center and try again."));
     }
   }
 
@@ -1163,7 +1164,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
   private async sendOutlineAnnotationToPulse(context: OutlineAnnotationContext): Promise<void> {
     const file = context.filePath ? this.app.vault.getFileByPath(context.filePath) : null;
     if (!file) {
-      new Notice("无法找到这条标注所在的文档。");
+      new Notice(t("无法找到这条标注所在的文档。", "Couldn't find the document that contains this annotation."));
       return;
     }
     try {
@@ -1178,15 +1179,15 @@ export default class CrispAnnotationsPlugin extends Plugin {
         headings: this.app.metadataCache.getFileCache(file)?.headings ?? null,
       });
       if (result.status === "created") {
-        new Notice("已记为 Pulse 速记。");
+        new Notice(t("已记为 Pulse 速记。", "Saved as a Pulse memo."));
         return;
       }
       new Notice(result.changed
-        ? "这条标注已记过；标注之后改过，原速记没有更新。"
-        : "这条标注已记过，已打开原速记。");
+        ? t("这条标注已记过；标注之后改过，原速记没有更新。", "This annotation was already saved. It changed afterwards, and the original memo wasn't updated.")
+        : t("这条标注已记过，已打开原速记。", "This annotation was already saved. Opened the original memo."));
       await findPulseMemoApi(this.app)?.revealMemo(result.memo);
     } catch (error) {
-      new Notice(`记为想法失败：${error instanceof Error ? error.message : String(error)}`);
+      new Notice(t(`记为想法失败：${error instanceof Error ? error.message : String(error)}`, `Couldn't save as memo: ${error instanceof Error ? error.message : String(error)}`));
     }
   }
 
@@ -1229,10 +1230,10 @@ export default class CrispAnnotationsPlugin extends Plugin {
   private navigateAdjacentAnnotation(
     direction: AnnotationNavigationDirection,
   ): void {
-    if (!requireEntitled(this, "标注跳转")) return;
+    if (!requireEntitled(this, t("标注跳转", "Annotation navigation"))) return;
     const context = this.getMarkdownContext();
     if (!context) {
-      new Notice("请先打开一篇 Markdown 文档。");
+      new Notice(t("请先打开一篇 Markdown 文档。", "Open a Markdown document first."));
       return;
     }
     const view = context.leaf.view as {
@@ -1257,7 +1258,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
       direction,
     );
     if (!annotation) {
-      new Notice("当前文档没有标注。");
+      new Notice(t("当前文档没有标注。", "This document has no annotations."));
       return;
     }
     const from = editor.offsetToPos(annotation.targetFrom);
@@ -1323,18 +1324,18 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 
   private async openQuickAnnotationModal(editor: Editor): Promise<void> {
-    if (!requireEntitled(this, "快速标注")) return;
+    if (!requireEntitled(this, t("快速标注", "Quick annotation"))) return;
     const source = editor.getValue();
     const cursorOffset = editor.posToOffset(editor.getCursor());
     const existing = findAnnotationAt(source, cursorOffset);
     const rawTarget = existing?.target ?? editor.getSelection();
     if (!rawTarget) {
-      new Notice("请先选中文字，或将光标放在标注内。");
+      new Notice(t("请先选中文字，或将光标放在标注内。", "Select some text, or place the cursor inside an annotation."));
       return;
     }
     const { target, leadingTrim, trailingTrim } = normalizeAnnotationTarget(rawTarget);
     if (!target) {
-      new Notice("请先选中文字，或将光标放在标注内。");
+      new Notice(t("请先选中文字，或将光标放在标注内。", "Select some text, or place the cursor inside an annotation."));
       return;
     }
     const validation = validateAnnotationTarget(target);
@@ -1380,12 +1381,12 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 
   private removeAnnotation(editor: Editor): void {
-    if (!requireEntitled(this, "删除标注")) return;
+    if (!requireEntitled(this, t("删除标注", "Removing annotations"))) return;
     const source = editor.getValue();
     const cursorOffset = editor.posToOffset(editor.getCursor());
     const existing = findAnnotationAt(source, cursorOffset);
     if (!existing) {
-      new Notice("请将光标放在标注内以删除它。");
+      new Notice(t("请将光标放在标注内以删除它。", "Place the cursor inside an annotation to remove it."));
       return;
     }
     const replacement = existing.spec.mark
@@ -1399,7 +1400,7 @@ export default class CrispAnnotationsPlugin extends Plugin {
   }
 
   private toggleQuickHighlight(editor: Editor): void {
-    if (!requireEntitled(this, "高亮切换")) return;
+    if (!requireEntitled(this, t("高亮切换", "Highlight toggle"))) return;
     const source = editor.getValue();
     const cursorOffset = editor.posToOffset(editor.getCursor());
     const existing = findAnnotationAt(source, cursorOffset);
@@ -1422,13 +1423,13 @@ export default class CrispAnnotationsPlugin extends Plugin {
   private exportAnnotationsSummary(source: string): void {
     const matches = findAnnotations(source);
     if (matches.length === 0) {
-      new Notice("当前文档中没有 Crisp 标注。");
+      new Notice(t("当前文档中没有 Crisp 标注。", "This document has no Crisp annotations."));
       return;
     }
     const text = formatAnnotationsSummary(matches);
     void navigator.clipboard.writeText(text).then(
-      () => new Notice(`已复制 ${matches.length} 条标注到剪贴板！`),
-      () => new Notice("复制标注到剪贴板失败。"),
+      () => new Notice(t(`已复制 ${matches.length} 条标注到剪贴板！`, `Copied ${matches.length} annotation(s) to the clipboard.`)),
+      () => new Notice(t("复制标注到剪贴板失败。", "Couldn't copy the annotations to the clipboard.")),
     );
   }
 }
@@ -1443,7 +1444,7 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
     const brandHeader = this.containerEl.createDiv({ cls: "crisp-brand-header" });
     setIcon(brandHeader.createDiv({ cls: "crisp-brand-logo" }), CRISP_ANNOTATION_ICON_NAME);
     brandHeader.createEl("h2", { text: "Crisp Annotations" });
-    this.containerEl.createEl("p", { text: "重点划下来，想法写旁边", cls: "crisp-brand-slogan" });
+    this.containerEl.createEl("p", { text: t("重点划下来，想法写旁边", "Mark the point, write the thought beside it"), cls: "crisp-brand-slogan" });
     let customColorPicker: ColorComponent | null = null;
     let customColorInput: TextComponent | null = null;
     let customFontSetting: Setting | null = null;
@@ -1500,51 +1501,51 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
     };
 
     const licenseGroup = createGroup(
-      "软件授权",
-      "Ed25519 本地验签；联网时登记设备，离线时仍可使用",
+      t("软件授权", "License"),
+      t("Ed25519 本地验签；联网时登记设备，离线时仍可使用", "Ed25519 local signature check. Registers the device when online and still works offline."),
       true,
     );
 
     const statusSetting = new Setting(licenseGroup)
-      .setName("当前激活状态")
-      .setDesc("正在验证授权状态...");
+      .setName(t("当前激活状态", "License status"))
+      .setDesc(t("正在验证授权状态...", "Verifying license status..."));
 
     if (this.plugin.settings.licenseCode) {
       void this.plugin.activateLicense().then((verifyRes) => {
         if (verifyRes.valid && verifyRes.payload) {
           statusSetting.setDesc(
-            `✅ 已激活（授权给: ${verifyRes.payload.userName}，到期时间: ${verifyRes.payload.expiresAt.split("T")[0]}）`,
+            t(`✅ 已激活（授权给: ${verifyRes.payload.userName}，到期时间: ${verifyRes.payload.expiresAt.split("T")[0]}）`, `✅ Activated (licensed to ${verifyRes.payload.userName}, expires ${verifyRes.payload.expiresAt.split("T")[0]})`),
           );
         } else {
           statusSetting.setDesc(
-            `❌ 未激活（${verifyRes.reason || "授权码无效"}）`,
+            t(`❌ 未激活（${verifyRes.reason || "授权码无效"}）`, `❌ Not activated (${verifyRes.reason || "invalid license key"})`),
           );
         }
       });
     } else {
-      statusSetting.setDesc("❌ 未激活（尚未输入 Crisp 授权码）");
+      statusSetting.setDesc(t("❌ 未激活（尚未输入 Crisp 授权码）", "❌ Not activated (no Crisp license key entered yet)"));
     }
 
     new Setting(licenseGroup)
-      .setName("输入授权码")
-      .setDesc("粘贴购买获取的 Crisp Suite 授权码完成激活。")
+      .setName(t("输入授权码", "Enter license key"))
+      .setDesc(t("粘贴购买获取的 Crisp Suite 授权码完成激活。", "Paste the Crisp Suite license key you received to activate."))
       .addText((text) => text
-        .setPlaceholder("粘贴 Crisp 授权码...")
+        .setPlaceholder(t("粘贴 Crisp 授权码...", "Paste your Crisp license key..."))
         .setValue(this.plugin.settings.licenseCode)
         .onChange(async (value) => {
           this.plugin.settings.licenseCode = normalizeLicenseCode(value);
           await this.plugin.saveSettings();
         }))
       .addButton((button) => button
-        .setButtonText("激活 / 重新验证")
+        .setButtonText(t("激活 / 重新验证", "Activate / re-verify"))
         .setCta()
         .onClick(async () => {
           const result = await this.plugin.activateLicense();
           if (result.valid && result.payload) {
-            new Notice(`🎉 Crisp Annotations 激活成功！欢迎使用，${result.payload.userName}`);
+            new Notice(t(`🎉 Crisp Annotations 激活成功！欢迎使用，${result.payload.userName}`, `🎉 Crisp Annotations activated. Welcome, ${result.payload.userName}!`));
             this.display();
           } else {
-            new Notice(`❌ 激活失败: ${result.reason}`);
+            new Notice(t(`❌ 激活失败: ${result.reason}`, `❌ Activation failed: ${result.reason}`));
           }
         }));
 
@@ -1565,19 +1566,19 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     this.containerEl.createEl("p", {
       cls: "crisp-ann-settings-intro",
-      text: "默认值会写入新标注；阅读布局、笔记字体与连接线设置会更新所有标注。",
+      text: t("默认值会写入新标注；阅读布局、笔记字体与连接线设置会更新所有标注。", "Defaults are written into new annotations. Reading layout, note font and connector settings update all annotations."),
     });
 
     // 1. Defaults Group (Default Open)
     const defaultsBody = createGroup(
-      "新标注默认值",
-      "添加标注时，这些选项会写入 Markdown。",
+      t("新标注默认值", "New annotation defaults"),
+      t("添加标注时，这些选项会写入 Markdown。", "These options are written into the Markdown when you add an annotation."),
       true,
     );
 
     new Setting(defaultsBody)
-      .setName("默认位置")
-      .setDesc("内联位置，或页边布局激活时的首选侧。")
+      .setName(t("默认位置", "Default placement"))
+      .setDesc(t("内联位置，或页边布局激活时的首选侧。", "Inline placement, or the preferred side when a margin layout is active."))
       .addDropdown((dropdown) => {
         for (const place of ANNOTATION_PLACES) {
           dropdown.addOption(place, PLACE_LABELS[place]);
@@ -1591,8 +1592,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     new Setting(defaultsBody)
-      .setName("默认颜色")
-      .setDesc("标注弹窗中初始选中的颜色。")
+      .setName(t("默认颜色", "Default color"))
+      .setDesc(t("标注弹窗中初始选中的颜色。", "The color selected by default in the annotation dialog."))
       .addDropdown((dropdown) => {
         for (const color of ANNOTATION_COLORS) {
           dropdown.addOption(color, COLOR_LABELS[color]);
@@ -1606,8 +1607,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     new Setting(defaultsBody)
-      .setName("默认高亮标注目标")
-      .setDesc("仍可在每个标注的弹窗中单独修改。")
+      .setName(t("默认高亮标注目标", "Highlight target by default"))
+      .setDesc(t("仍可在每个标注的弹窗中单独修改。", "You can still change it per annotation in its dialog."))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.defaultMark)
         .onChange(async (value) => {
@@ -1617,14 +1618,14 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     // 2. Reading Layout Group
     const layoutBody = createGroup(
-      "阅读布局",
-      "控制阅读模式下所有标注笔记的渲染位置。",
+      t("阅读布局", "Reading layout"),
+      t("控制阅读模式下所有标注笔记的渲染位置。", "Controls where annotation notes are rendered in reading view."),
       false,
     );
 
     new Setting(layoutBody)
-      .setName("自测遮罩模式 (Active Recall)")
-      .setDesc("开启后批注文字默认遮罩；点击或按 Enter 揭晓，双击或按 Shift+Enter 编辑。")
+      .setName(t("自测遮罩模式 (Active Recall)", "Active recall mask mode"))
+      .setDesc(t("开启后批注文字默认遮罩；点击或按 Enter 揭晓，双击或按 Shift+Enter 编辑。", "Annotation text is masked by default. Click or press Enter to reveal, double-click or press Shift+Enter to edit."))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.recallMode)
         .onChange(async (value) => {
@@ -1632,8 +1633,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
         }));
 
     new Setting(layoutBody)
-      .setName("标注布局")
-      .setDesc("智能页边跟随每个标注的首选侧，并按需重新平衡。")
+      .setName(t("标注布局", "Annotation layout"))
+      .setDesc(t("智能页边跟随每个标注的首选侧，并按需重新平衡。", "Smart margins follow each annotation's preferred side and rebalance as needed."))
       .addDropdown((dropdown) => {
         for (const layout of ANNOTATION_LAYOUTS) {
           dropdown.addOption(layout, ANNOTATION_LAYOUT_LABELS[layout]);
@@ -1648,8 +1649,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     marginWidthSetting = new Setting(layoutBody)
-      .setName("页边笔记宽度")
-      .setDesc("可选 140–260px；窄面板自动回退为内联。")
+      .setName(t("页边笔记宽度", "Margin note width"))
+      .setDesc(t("可选 140–260px；窄面板自动回退为内联。", "140–260px. Narrow panes fall back to inline automatically."))
       .addSlider((slider) => slider
         .setLimits(140, 260, 10)
         .setValue(this.plugin.settings.marginNoteWidth)
@@ -1662,14 +1663,14 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     // 3. Appearance & Typography Group
     const appearanceBody = createGroup(
-      "标注外观",
-      "全局字体、主题预设与可复用的自定义颜色。",
+      t("标注外观", "Annotation appearance"),
+      t("全局字体、主题预设与可复用的自定义颜色。", "Global font, theme presets and a reusable custom color."),
       false,
     );
 
     new Setting(appearanceBody)
-      .setName("颜色主题预设")
-      .setDesc("切换全局配色（Classic、莫兰迪、Kindle Paper、赛博霓虹）。")
+      .setName(t("颜色主题预设", "Color theme preset"))
+      .setDesc(t("切换全局配色（Classic、莫兰迪、Kindle Paper、赛博霓虹）。", "Switch the global palette (Classic, Morandi, Kindle Paper, Cyber Neon)."))
       .addDropdown((dropdown) => {
         for (const theme of COLOR_THEMES) {
           dropdown.addOption(theme, COLOR_THEME_LABELS[theme]);
@@ -1684,8 +1685,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     new Setting(appearanceBody)
-      .setName("自定义标注颜色")
-      .setDesc("用于所有保存颜色为「自定义」的标注。")
+      .setName(t("自定义标注颜色", "Custom annotation color"))
+      .setDesc(t("用于所有保存颜色为「自定义」的标注。", "Used by all annotations saved with the custom color."))
       .addColorPicker((picker) => {
         customColorPicker = picker;
         picker
@@ -1708,7 +1709,7 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
         text.inputEl.addEventListener("change", async () => {
           const normalized = normalizeHexColor(text.getValue());
           if (!normalized) {
-            new Notice("请输入 3 或 6 位十六进制颜色，例如 #3b82f6。");
+            new Notice(t("请输入 3 或 6 位十六进制颜色，例如 #3b82f6。", "Enter a 3- or 6-digit hex color, for example #3b82f6."));
             text.setValue(this.plugin.settings.customColor);
             return;
           }
@@ -1720,8 +1721,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     new Setting(appearanceBody)
-      .setName("标注字体")
-      .setDesc("只影响标注笔记；目标文本保持正文字体。")
+      .setName(t("标注字体", "Annotation font"))
+      .setDesc(t("只影响标注笔记；目标文本保持正文字体。", "Only affects annotation notes. Target text keeps the body font."))
       .addDropdown((dropdown) => {
         for (const mode of ANNOTATION_FONT_MODES) {
           dropdown.addOption(mode, FONT_MODE_LABELS[mode]);
@@ -1736,8 +1737,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     customFontSetting = new Setting(appearanceBody)
-      .setName("自定义字体族")
-      .setDesc('CSS font-family，例如 "LXGW WenKai", cursive。')
+      .setName(t("自定义字体族", "Custom font family"))
+      .setDesc(t('CSS font-family，例如 "LXGW WenKai", cursive。', 'CSS font-family, for example "LXGW WenKai", cursive.'))
       .addText((text) => {
         text
           .setPlaceholder('"LXGW WenKai", cursive')
@@ -1750,14 +1751,14 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     // 4. Connector Group
     const connectorBody = createGroup(
-      "连接线",
-      "内联与页边标注共用的全局线条样式。",
+      t("连接线", "Connectors"),
+      t("内联与页边标注共用的全局线条样式。", "Global line style shared by inline and margin annotations."),
       false,
     );
 
     new Setting(connectorBody)
-      .setName("箭头样式")
-      .setDesc("选择手绘、直线、自定义曲线、螺旋、波浪或双线。")
+      .setName(t("箭头样式", "Arrow style"))
+      .setDesc(t("选择手绘、直线、自定义曲线、螺旋、波浪或双线。", "Choose hand-drawn, straight, custom curve, spiral, wavy or double underline."))
       .addDropdown((dropdown) => {
         for (const style of ARROW_STYLES) {
           dropdown.addOption(style, ARROW_STYLE_LABELS[style]);
@@ -1772,8 +1773,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     new Setting(connectorBody)
-      .setName("箭头线条")
-      .setDesc("使用实线或虚线连接；箭头保持清晰。")
+      .setName(t("箭头线条", "Arrow line"))
+      .setDesc(t("使用实线或虚线连接；箭头保持清晰。", "Use a solid or dashed connector. The arrowhead stays crisp."))
       .addDropdown((dropdown) => {
         for (const style of ARROW_STROKE_STYLES) {
           dropdown.addOption(style, ARROW_STROKE_LABELS[style]);
@@ -1787,8 +1788,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
       });
 
     curveSetting = new Setting(connectorBody)
-      .setName("自定义曲线")
-      .setDesc("负值与正值使线条向相反方向弯曲。")
+      .setName(t("自定义曲线", "Custom curve"))
+      .setDesc(t("负值与正值使线条向相反方向弯曲。", "Negative and positive values bend the line in opposite directions."))
       .addSlider((slider) => slider
         .setLimits(-100, 100, 5)
         .setValue(this.plugin.settings.arrowCurve)
@@ -1801,14 +1802,14 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
 
     // 5. Editing Group
     const editingBody = createGroup(
-      "编辑",
-      "控制写作时标注元数据的呈现方式。",
+      t("编辑", "Editing"),
+      t("控制写作时标注元数据的呈现方式。", "Controls how annotation metadata appears while you write."),
       false,
     );
 
     new Setting(editingBody)
-      .setName("紧凑编辑器预览")
-      .setDesc("用光标外的紧凑徽章替代标注元数据。")
+      .setName(t("紧凑编辑器预览", "Compact editor preview"))
+      .setDesc(t("用光标外的紧凑徽章替代标注元数据。", "Replace annotation metadata with a compact badge when the cursor is outside it."))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.editorPreview)
         .onChange(async (value) => {
@@ -1817,10 +1818,10 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
         }));
 
     new Setting(editingBody)
-      .setName("标注面板")
+      .setName(t("标注面板", "Annotation dialog"))
       .addDropdown((dropdown) => dropdown
-        .addOption("radio", "收音机")
-        .addOption("simple", "简约")
+        .addOption("radio", t("收音机", "Radio"))
+        .addOption("simple", t("简约", "Simple"))
         .setValue(this.plugin.settings.dialogStyle)
         .onChange(async (value) => {
           this.plugin.settings.dialogStyle = value as DialogStyle;
@@ -1828,8 +1829,8 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
         }));
 
     new Setting(editingBody)
-      .setName("记住上次选择")
-      .setDesc("新建标注时复用上次的位置、颜色与高亮选择。")
+      .setName(t("记住上次选择", "Remember last choice"))
+      .setDesc(t("新建标注时复用上次的位置、颜色与高亮选择。", "Reuse the last placement, color and highlight choice for new annotations."))
       .addToggle((toggle) => toggle
         .setValue(this.plugin.settings.rememberLastChoice)
         .onChange(async (value) => {
@@ -1841,7 +1842,7 @@ class CrispAnnotationsSettingTab extends PluginSettingTab {
     renderAboutCard(
       this.containerEl,
       "Crisp Annotations",
-      "把高亮、批注与思考线索自然留在 Obsidian 笔记中。",
+      t("把高亮、批注与思考线索自然留在 Obsidian 笔记中。", "Keep highlights, margin notes and your train of thought right inside your Obsidian notes."),
     );
   }
 }

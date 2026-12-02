@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export function validateAnnotationTarget(target: string): {
   valid: boolean;
   error?: string;
@@ -5,13 +6,13 @@ export function validateAnnotationTarget(target: string): {
   if (target !== target.trim()) {
     return {
       valid: false,
-      error: "标注目标首尾不能有空白。",
+      error: t("标注目标首尾不能有空白。", "The annotation target can't start or end with whitespace."),
     };
   }
   if (target.includes("==")) {
     return {
       valid: false,
-      error: "标注目标不能包含 == 高亮标记。",
+      error: t("标注目标不能包含 == 高亮标记。", "The annotation target can't contain == highlight marks."),
     };
   }
   // A trailing "=" merges into the closing "==", and a trailing "\" escapes it;
@@ -19,14 +20,14 @@ export function validateAnnotationTarget(target: string): {
   if (target.endsWith("=") || target.endsWith("\\")) {
     return {
       valid: false,
-      error: "标注目标不能以 = 或 \\ 结尾，请调整选区。",
+      error: t("标注目标不能以 = 或 \\ 结尾，请调整选区。", "The annotation target can't end with = or \\. Adjust your selection."),
     };
   }
   // Highlights cannot span paragraphs, so Reading view would show raw syntax.
   if (/\n[ \t]*\r?\n/.test(target)) {
     return {
       valid: false,
-      error: "标注目标不能跨越段落，请只选中同一段内的文字。",
+      error: t("标注目标不能跨越段落，请只选中同一段内的文字。", "The annotation target can't span paragraphs. Select text within a single paragraph."),
     };
   }
   return { valid: true };

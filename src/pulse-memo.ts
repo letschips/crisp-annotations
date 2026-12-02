@@ -1,9 +1,10 @@
 import { findAnnotations, type AnnotationMatch } from "./annotation-syntax";
 import { findReferencedAnnotation } from "./annotation-reference";
+import { t } from "./i18n";
 
 export const PULSE_PLUGIN_ID = "crisp-pulse";
 export const PULSE_MEMO_API_VERSION = 1;
-const PULSE_REQUIRED = "记为想法需要 Crisp Pulse 1.20.0 或更高版本";
+const PULSE_REQUIRED = t("记为想法需要 Crisp Pulse 1.20.0 或更高版本", "Saving as a memo requires Crisp Pulse 1.20.0 or later");
 
 export interface PulseMemoRef {
   id: string;
@@ -95,7 +96,7 @@ export async function sendAnnotationToPulse(
   const pulse = findPulseMemoApi(app);
   if (!pulse) throw new Error(PULSE_REQUIRED);
   const annotation = findReferencedAnnotation(input.source, input.reference);
-  if (!annotation) throw new Error("标注内容已经变化，请刷新标注中心后重试。");
+  if (!annotation) throw new Error(t("标注内容已经变化，请刷新标注中心后重试。", "The annotation has changed. Refresh the annotation center and try again."));
   return pulse.captureMemoFromSource({
     apiVersion: PULSE_MEMO_API_VERSION,
     sourceId: annotationSourceId(input.path, annotation, findAnnotations(input.source)),

@@ -1,5 +1,6 @@
 import { findAnnotationAt } from "./annotation-syntax";
 import { CRISP_ANNOTATION_ICON_NAME } from "./icons";
+import { t } from "./i18n";
 
 interface AnnotationMenuItem {
   setTitle(title: string): AnnotationMenuItem;
@@ -33,7 +34,7 @@ export function addAnnotationContextMenuItem<TEditor extends AnnotationEditor>(
     return false;
   }
 
-  const mainTitle = existing ? "编辑标注" : "添加标注";
+  const mainTitle = existing ? t("编辑标注", "Edit annotation") : t("添加标注", "Add annotation");
   menu.addItem((item) => item
     .setTitle(mainTitle)
     .setIcon(CRISP_ANNOTATION_ICON_NAME)
@@ -41,7 +42,7 @@ export function addAnnotationContextMenuItem<TEditor extends AnnotationEditor>(
     .onClick(() => open(editor)));
 
   if (existing && toggleHighlight) {
-    const highlightTitle = existing.spec.mark ? "关闭原文高亮" : "开启原文高亮";
+    const highlightTitle = existing.spec.mark ? t("关闭原文高亮", "Turn off highlight") : t("开启原文高亮", "Turn on highlight");
     menu.addItem((item) => item
       .setTitle(highlightTitle)
       .setIcon("highlighter")
@@ -51,7 +52,7 @@ export function addAnnotationContextMenuItem<TEditor extends AnnotationEditor>(
 
   if (existing && remove) {
     menu.addItem((item) => item
-      .setTitle("删除标注")
+      .setTitle(t("删除标注", "Remove annotation"))
       .setIcon("eraser")
       .setSection("action")
       .onClick(() => remove(editor)));

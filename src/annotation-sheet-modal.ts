@@ -11,6 +11,7 @@ import {
 import type { CrispAnnotationsSettings } from "./settings";
 import { buildAnnotationModalPresentation, previewTarget } from "./annotation-modal-presentation";
 import { COLOR_LABELS, PLACE_LABELS } from "./constants";
+import { t } from "./i18n";
 
 // Unit vectors on screen axes (y grows downward); order matches PLACE angle 0..315.
 const PLACE_VECTORS: Array<{ id: AnnotationPlace; x: number; y: number }> = [
@@ -90,7 +91,7 @@ export class SimpleAnnotationModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle(this.editing ? "编辑标注" : "添加标注");
+    this.setTitle(this.editing ? t("编辑标注", "Edit annotation") : t("添加标注", "Add annotation"));
     this.modalEl.addClass("crisp-ann-sheet-dialog");
     this.contentEl.addClass("crisp-ann-sheet");
     this.contentEl.empty();
@@ -107,7 +108,7 @@ export class SimpleAnnotationModal extends Modal {
     const wrapper = paper.createSpan({ cls: "crisp-ann" });
     const targetEl = wrapper.createEl("mark", {
       cls: "crisp-ann__target",
-      text: previewTarget(this.target) || "所选文字",
+      text: previewTarget(this.target) || t("所选文字", "Selected text"),
     });
     const labelEl = wrapper.createSpan({ cls: "crisp-ann__label is-revealed" });
 
@@ -134,7 +135,7 @@ export class SimpleAnnotationModal extends Modal {
       wrapper.classList.toggle("crisp-ann--no-mark", !this.draft.mark);
       wrapper.style.setProperty("--crisp-ann-custom-color", this.customColor);
       const note = this.draft.note.trim();
-      labelEl.textContent = note || "写点什么…";
+      labelEl.textContent = note || t("写点什么…", "Write something…");
       labelEl.classList.toggle("is-placeholder", !note);
       stage.dataset.place = this.draft.place;
     };
@@ -207,7 +208,7 @@ export class SimpleAnnotationModal extends Modal {
     // 2. Note.
     const noteInput = this.contentEl.createEl("textarea", {
       cls: "crisp-ann-sheet__note",
-      attr: { rows: "2", placeholder: "写下这条标注…", "aria-label": "标注笔记" },
+      attr: { rows: "2", placeholder: t("写下这条标注…", "Write this annotation…"), "aria-label": t("标注笔记", "Annotation note") },
     });
     noteInput.value = this.draft.note || "";
     this.noteInput = noteInput;
@@ -229,7 +230,7 @@ export class SimpleAnnotationModal extends Modal {
 
     // 3. Color and highlight on one row.
     const row = this.contentEl.createDiv({ cls: "crisp-ann-sheet__row" });
-    const colors = row.createDiv({ cls: "crisp-ann-sheet__colors", attr: { role: "group", "aria-label": "标注颜色" } });
+    const colors = row.createDiv({ cls: "crisp-ann-sheet__colors", attr: { role: "group", "aria-label": t("标注颜色", "Annotation color") } });
     const swatchEls = new Map<AnnotationColor, HTMLButtonElement>();
     const addSwatch = (color: AnnotationColor) => {
       const swatch = colors.createEl("button", {
@@ -238,7 +239,7 @@ export class SimpleAnnotationModal extends Modal {
           type: "button",
           "data-color": color,
           title: COLOR_LABELS[color],
-          "aria-label": `${COLOR_LABELS[color]}标注颜色`,
+          "aria-label": t(`${COLOR_LABELS[color]}标注颜色`, `${COLOR_LABELS[color]} annotation color`),
           "aria-pressed": "false",
         },
       });
@@ -248,7 +249,7 @@ export class SimpleAnnotationModal extends Modal {
     };
     for (const color of PRESET_COLORS) addSwatch(color);
     const customSwatch = addSwatch("custom");
-    customSwatch.title = "自定义颜色";
+    customSwatch.title = t("自定义颜色", "Custom color");
     const picker = customSwatch.createEl("input", {
       cls: "crisp-ann-sheet__picker",
       attr: { type: "color", value: this.customColor, tabindex: "-1", "aria-hidden": "true" },
@@ -274,9 +275,9 @@ export class SimpleAnnotationModal extends Modal {
 
     const markToggle = row.createDiv({
       cls: "crisp-ann-sheet__mark",
-      attr: { role: "switch", tabindex: "0", "aria-checked": "false", "aria-label": "高亮原文" },
+      attr: { role: "switch", tabindex: "0", "aria-checked": "false", "aria-label": t(t("高亮原文", "Highlight text"), "Highlight text") },
     });
-    markToggle.createSpan({ cls: "crisp-ann-sheet__mark-label", text: "高亮原文" });
+    markToggle.createSpan({ cls: "crisp-ann-sheet__mark-label", text: t("高亮原文", "Highlight text") });
     const markTrack = markToggle.createDiv({ cls: "checkbox-container" });
     const updateMark = (mark: boolean) => {
       this.draft.mark = mark;
@@ -296,7 +297,7 @@ export class SimpleAnnotationModal extends Modal {
     const footer = this.contentEl.createDiv({ cls: "crisp-ann-sheet__footer" });
     const appearanceBtn = footer.createEl("button", {
       cls: "crisp-ann-sheet__appearance",
-      attr: { type: "button", title: "外观设置" },
+      attr: { type: "button", title: t("外观设置", "Appearance settings") },
     });
     setIcon(appearanceBtn.createSpan({ cls: "crisp-ann-sheet__appearance-icon" }), "settings-2");
     const summaryEl = appearanceBtn.createSpan({ cls: "crisp-ann-sheet__appearance-text", text: presentation.summary });
@@ -314,14 +315,14 @@ export class SimpleAnnotationModal extends Modal {
     const cancelBtn = actions.createEl("button", {
       cls: "crisp-ann-sheet__cancel",
       attr: { type: "button" },
-      text: "取消",
+      text: t("取消", "Cancel"),
     });
     cancelBtn.addEventListener("click", () => this.close());
     const submitBtn = actions.createEl("button", {
       cls: "crisp-ann-sheet__submit mod-cta",
       attr: { type: "button" },
     });
-    submitBtn.createSpan({ text: this.editing ? "保存" : "添加标注" });
+    submitBtn.createSpan({ text: this.editing ? t("保存", "Save") : t("添加标注", "Add annotation") });
     submitBtn.createEl("kbd", {
       cls: "crisp-ann-sheet__kbd",
       text: /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘↵" : "Ctrl ↵",
@@ -373,7 +374,7 @@ export class SimpleAnnotationModal extends Modal {
   private submit(): void {
     const note = this.draft.note.trim();
     if (!note) {
-      this.setError("先写一句笔记。");
+      this.setError(t("先写一句笔记。", "Write a note first."));
       this.noteInput?.focus();
       return;
     }
@@ -392,7 +393,7 @@ export class SimpleAnnotationModal extends Modal {
     if (this.draft.color === "custom") this.settings.customColor = this.customColor;
     if (this.onSubmit({ ...this.draft, note }) === false) {
       Object.assign(this.settings, previous);
-      this.setError("文档已变化，未写入标注。请复制笔记后重新选择目标。");
+      this.setError(t("文档已变化，未写入标注。请复制笔记后重新选择目标。", "The document changed and the annotation wasn't written. Copy your note and select the target again."));
       return;
     }
     this.close();

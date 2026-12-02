@@ -5,6 +5,7 @@ import {
   type TextComponent,
 } from "obsidian";
 import type { AnnotationSpec } from "./annotation-syntax";
+import { t } from "./i18n";
 
 export class QuickAnnotationModal extends Modal {
   private noteValue = "";
@@ -29,12 +30,12 @@ export class QuickAnnotationModal extends Modal {
     const editing = this.initialSpec.note.length > 0;
     contentEl.createEl("h3", {
       cls: "crisp-ann-quick-modal__title",
-      text: editing ? "编辑快速标注" : "快速标注",
+      text: editing ? t("编辑快速标注", "Edit quick annotation") : t("快速标注", "Quick annotation"),
     });
 
     contentEl.createDiv({
       cls: "crisp-ann-quick-modal__target",
-      text: `目标: "${this.targetText}"`,
+      text: t(`目标: "${this.targetText}"`, `Target: "${this.targetText}"`),
     });
 
     new Setting(contentEl)
@@ -42,7 +43,7 @@ export class QuickAnnotationModal extends Modal {
       .addText((text) => {
         this.inputComponent = text;
         text
-          .setPlaceholder("输入笔记后按 Enter...")
+          .setPlaceholder(t("输入笔记后按 Enter...", "Type a note, then press Enter..."))
           .setValue(this.noteValue)
           .onChange((val) => {
             this.noteValue = val;
@@ -63,12 +64,12 @@ export class QuickAnnotationModal extends Modal {
     });
 
     const footerEl = contentEl.createDiv("crisp-ann-quick-modal__footer");
-    const cancelBtn = footerEl.createEl("button", { text: "取消" });
+    const cancelBtn = footerEl.createEl("button", { text: t("取消", "Cancel") });
     cancelBtn.addEventListener("click", () => this.close());
 
     const submitBtn = footerEl.createEl("button", {
       cls: "mod-cta",
-      text: editing ? "保存修改" : "添加笔记",
+      text: editing ? t("保存修改", "Save changes") : t("添加笔记", "Add note"),
     });
     submitBtn.addEventListener("click", () => this.submit());
 
@@ -82,7 +83,7 @@ export class QuickAnnotationModal extends Modal {
     const note = this.noteValue.trim();
     if (!note) {
       if (this.errorEl) {
-        this.errorEl.textContent = "请先写一句简短笔记。";
+        this.errorEl.textContent = t("请先写一句简短笔记。", "Write a short note first.");
       }
       this.inputComponent?.inputEl.focus();
       return;
@@ -93,7 +94,7 @@ export class QuickAnnotationModal extends Modal {
       note,
     };
     if (this.onSubmit(finalSpec) === false) {
-      if (this.errorEl) this.errorEl.textContent = "文档已变化，未写入标注。请复制笔记后重新选择目标。";
+      if (this.errorEl) this.errorEl.textContent = t("文档已变化，未写入标注。请复制笔记后重新选择目标。", "The document changed and the annotation wasn't written. Copy your note and select the target again.");
       return;
     }
     this.close();

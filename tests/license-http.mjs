@@ -47,6 +47,7 @@ function loadVerifier(scenario) {
       return timer;
     }, clearTimeout,
     require(id) {
+      if (id === './i18n') return { t: (zh) => zh };
       if (id !== 'obsidian') return loadNode(id);
       return new Proxy({ requestUrl, addIcon() {}, debounce(fn) { return fn; } }, { get(target, key) { return target[key] ?? EmptyBase; } });
     },

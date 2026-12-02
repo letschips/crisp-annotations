@@ -1,4 +1,5 @@
 import { requestUrl } from "obsidian";
+import { t } from "./i18n";
 
 export interface LicensePayload {
   product: string;
@@ -94,7 +95,7 @@ export async function importEd25519PublicKey(pem: string): Promise<CryptoKey> {
     .replace(/\s/g, "");
   const der = base64UrlToUint8Array(pemContents);
   const derArrayBuffer = der.buffer.slice(der.byteOffset, der.byteOffset + der.byteLength) as ArrayBuffer;
-  if (!SUBTLE) throw new Error("当前环境无法验证签名");
+  if (!SUBTLE) throw new Error(t("当前环境无法验证签名", "Signatures can't be verified in this environment"));
   return await SUBTLE.importKey(
     "spki",
     derArrayBuffer,
@@ -121,12 +122,12 @@ export async function verifyLicenseCode(
 ): Promise<LicenseVerifyResult> {
   const trimmed = normalizeLicenseCode(licenseCode);
   if (!trimmed) {
-    return { valid: false, reason: "授权码为空" };
+    return { valid: false, reason: t("授权码为空", "The license key is empty") };
   }
 
   const parts = trimmed.split(".");
   if (parts.length !== 2) {
-    return { valid: false, reason: "授权码格式无效（必须包含 payload 与签名）" };
+    return { valid: false, reason: t("授权码格式无效（必须包含 payload 与签名）", "Invalid license key format (it must contain a payload and a signature)") };
   }
 
   const [payloadBase64, signatureBase64] = parts;
@@ -136,20 +137,20 @@ export async function verifyLicenseCode(
     const payload = JSON.parse(payloadJson) as LicensePayload;
 
     if (!(CRISP_LICENSE_PRODUCTS as readonly string[]).includes(payload.product)) {
-      return { valid: false, reason: "授权码不属于 Crisp 系列插件" };
+      return { valid: false, reason: t("授权码不属于 Crisp 系列插件", "This license key is not for Crisp plugins") };
     }
 
     const features = Array.isArray(payload.features) ? payload.features : [];
     const hasFeaturePermission = features.includes("all") || features.includes(targetPluginId);
     if (!hasFeaturePermission) {
-      return { valid: false, reason: `该授权码未包含 ${targetPluginId} 权限` };
+      return { valid: false, reason: t(`该授权码未包含 ${targetPluginId} 权限`, `This license key doesn't include ${targetPluginId}`) };
     }
 
     if (payload.expiresAt) {
       const expireTime = new Date(payload.expiresAt).getTime();
       if (Number.isFinite(expireTime) && Date.now() > expireTime) {
         const formattedDate = payload.expiresAt.split("T")[0];
-        return { valid: false, reason: `授权已于 ${formattedDate} 到期` };
+        return { valid: false, reason: t(`授权已于 ${formattedDate} 到期`, `The license expired on ${formattedDate}`) };
       }
     }
 
@@ -159,7 +160,7 @@ export async function verifyLicenseCode(
     const dataArrayBuffer = dataBytes.buffer.slice(dataBytes.byteOffset, dataBytes.byteOffset + dataBytes.byteLength) as ArrayBuffer;
 
     if (!SUBTLE || !(await subtleTrusted())) {
-      return { valid: false, reason: "当前环境无法验证签名" };
+      return { valid: false, reason: t("当前环境无法验证签名", "Signatures can't be verified in this environment") };
     }
     const publicKey = await importEd25519PublicKey(CRISP_PUBLIC_KEY_PEM);
     const isSignatureValid = await SUBTLE.verify(
@@ -170,7 +171,7 @@ export async function verifyLicenseCode(
     );
 
     if (isSignatureValid !== true) {
-      return { valid: false, reason: "授权签名无效或伪造" };
+      return { valid: false, reason: t("授权签名无效或伪造", "The license signature is invalid or forged") };
     }
 
     if (skipOnline) {
@@ -213,7 +214,7 @@ export async function verifyLicenseCode(
       if (isAuthDenial) {
         return {
           valid: false,
-          reason: cloudResult?.reason || "授权已被服务端拒绝或设备数已达上限"
+          reason: cloudResult?.reason || t("授权已被服务端拒绝或设备数已达上限", "The license was rejected by the server, or the device limit has been reached")
         };
       }
 
@@ -235,7 +236,7 @@ export async function verifyLicenseCode(
     return { valid: true, payload };
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
-    return { valid: false, reason: `解析授权码失败: ${msg}` };
+    return { valid: false, reason: t(`解析授权码失败: ${msg}`, `Failed to parse the license key: ${msg}`) };
   }
 }
 

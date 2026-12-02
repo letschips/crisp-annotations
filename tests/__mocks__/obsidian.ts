@@ -527,3 +527,8 @@ export namespace CodeMirror {
 }
 
 export type EventRef = Record<string, never>;
+
+// 测试默认按中文界面运行；i18n 测试通过 globalThis.__crispTestLanguage 切换。
+export function getLanguage(): string {
+  return (globalThis as { __crispTestLanguage?: string }).__crispTestLanguage ?? "zh";
+}

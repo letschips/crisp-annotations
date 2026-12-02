@@ -40,6 +40,7 @@ function load(denied = new Set()) {
     module, exports: module.exports, atob, btoa, TextEncoder, TextDecoder, Buffer, crypto: webcrypto,
     console: { debug() {}, log() {}, warn() {}, error() {} }, setTimeout, clearTimeout,
     require(id) {
+      if (id === './i18n') return { t: (zh) => zh };
       if (id !== 'obsidian') return loadNode(id);
       return new Proxy({ requestUrl }, { get(target, key) { return target[key] ?? EmptyBase; } });
     },

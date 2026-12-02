@@ -19,6 +19,7 @@ import {
   FONT_MODE_LABELS,
   PLACE_LABELS,
 } from "./constants";
+import { t } from "./i18n";
 
 interface PlaceDef {
   id: AnnotationPlace;
@@ -28,14 +29,14 @@ interface PlaceDef {
 }
 
 const PLACE_DEFS: PlaceDef[] = [
-  { id: "top", angle: 0, label: "上方", icon: "↑" },
-  { id: "top-right", angle: 45, label: "右上", icon: "↗" },
-  { id: "right", angle: 90, label: "右侧", icon: "→" },
-  { id: "bottom-right", angle: 135, label: "右下", icon: "↘" },
-  { id: "bottom", angle: 180, label: "下方", icon: "↓" },
-  { id: "bottom-left", angle: 225, label: "左下", icon: "↙" },
-  { id: "left", angle: 270, label: "左侧", icon: "←" },
-  { id: "top-left", angle: 315, label: "左上", icon: "↖" },
+  { id: "top", angle: 0, label: t("上方", "Above"), icon: "↑" },
+  { id: "top-right", angle: 45, label: t("右上", "Top right"), icon: "↗" },
+  { id: "right", angle: 90, label: t("右侧", "Right"), icon: "→" },
+  { id: "bottom-right", angle: 135, label: t("右下", "Bottom right"), icon: "↘" },
+  { id: "bottom", angle: 180, label: t("下方", "Below"), icon: "↓" },
+  { id: "bottom-left", angle: 225, label: t("左下", "Bottom left"), icon: "↙" },
+  { id: "left", angle: 270, label: t("左侧", "Left"), icon: "←" },
+  { id: "top-left", angle: 315, label: t("左上", "Top left"), icon: "↖" },
 ];
 
 interface ColorDef {
@@ -46,14 +47,14 @@ interface ColorDef {
 }
 
 const COLOR_DEFS: ColorDef[] = [
-  { id: "neutral", angle: 0, label: "中性", bg: "#71717a" },
-  { id: "amber", angle: 45, label: "琥珀", bg: "#d97706" },
-  { id: "orange", angle: 90, label: "橙色", bg: "#ea580c" },
-  { id: "blue", angle: 135, label: "蓝色", bg: "#2563eb" },
-  { id: "green", angle: 180, label: "绿色", bg: "#16a34a" },
-  { id: "red", angle: 225, label: "红色", bg: "#dc2626" },
-  { id: "purple", angle: 270, label: "紫色", bg: "#9333ea" },
-  { id: "rainbow", angle: 315, label: "彩虹", bg: "conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ef4444)" },
+  { id: "neutral", angle: 0, label: t("中性", "Neutral"), bg: "#71717a" },
+  { id: "amber", angle: 45, label: t("琥珀", "Amber"), bg: "#d97706" },
+  { id: "orange", angle: 90, label: t("橙色", "Orange"), bg: "#ea580c" },
+  { id: "blue", angle: 135, label: t("蓝色", "Blue"), bg: "#2563eb" },
+  { id: "green", angle: 180, label: t("绿色", "Green"), bg: "#16a34a" },
+  { id: "red", angle: 225, label: t("红色", "Red"), bg: "#dc2626" },
+  { id: "purple", angle: 270, label: t("紫色", "Purple"), bg: "#9333ea" },
+  { id: "rainbow", angle: 315, label: t("彩虹", "Rainbow"), bg: "conic-gradient(#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ef4444)" },
 ];
 
 function bindRotaryDrag(container: HTMLElement, onAngle: (deg: number) => void): () => void {
@@ -150,7 +151,7 @@ export class AnnotationModal extends Modal {
   }
 
   onOpen(): void {
-    this.setTitle(this.editing ? "编辑标注" : "添加标注");
+    this.setTitle(this.editing ? t("编辑标注", "Edit annotation") : t("添加标注", "Add annotation"));
     this.modalEl.addClass("crisp-ann-dialog");
     this.modalEl.addClass("crisp-radio-dialog");
     this.contentEl.addClass("crisp-ann-modal");
@@ -176,7 +177,7 @@ export class AnnotationModal extends Modal {
     const sTop = screen.createDiv({ cls: "crisp-radio-screen__top" });
     const recDot = sTop.createSpan({
       cls: "crisp-radio-screen__rec" + (this.draft.note ? " is-active" : ""),
-      text: this.draft.note ? "● 录入中" : "● 等待输入",
+      text: this.draft.note ? t("● 录入中", "● Typing") : t("● 等待输入", "● Waiting for input"),
     });
     const modeEl = sTop.createSpan({
       cls: "crisp-radio-screen__mode",
@@ -186,10 +187,10 @@ export class AnnotationModal extends Modal {
 
     const sBody = screen.createDiv({ cls: "crisp-radio-screen__body" });
     const textComp = new TextAreaComponent(sBody);
-    textComp.setPlaceholder("写一句简短笔记…");
+    textComp.setPlaceholder(t("写一句简短笔记…", "Write a short note…"));
     textComp.setValue(this.draft.note || "");
     textComp.inputEl.rows = 2;
-    textComp.inputEl.setAttribute("aria-label", "标注笔记");
+    textComp.inputEl.setAttribute("aria-label", t("标注笔记", "Annotation note"));
     textComp.inputEl.addClass("crisp-radio-screen__textarea");
     this.noteInput = textComp;
 
@@ -215,7 +216,7 @@ export class AnnotationModal extends Modal {
       charEl.textContent = "CHARS · " + val.length;
       updateMeter(val.length);
       const hasText = val.trim().length > 0;
-      recDot.textContent = hasText ? "● 录入中" : "● 等待输入";
+      recDot.textContent = hasText ? t("● 录入中", "● Typing") : t("● 等待输入", "● Waiting for input");
       recDot.classList.toggle("is-active", hasText);
     });
 
@@ -317,22 +318,22 @@ export class AnnotationModal extends Modal {
     // 3B. Center Pill Switch: Highlight Target
     const pill = controls.createDiv({
       cls: `crisp-radio-pill-switch${this.draft.mark ? " is-active" : ""}`,
-      attr: { role: "switch", "aria-checked": String(this.draft.mark), "aria-label": "目标文字高亮", tabindex: "0", title: "点击切换目标文字高亮" },
+      attr: { role: "switch", "aria-checked": String(this.draft.mark), "aria-label": t("目标文字高亮", "Highlight target text"), tabindex: "0", title: t("点击切换目标文字高亮", "Click to toggle target text highlight") },
     });
     const pillIcon = pill.createDiv({ cls: "crisp-radio-pill-switch__icon" });
     pillIcon.createDiv({ cls: "crisp-radio-pill-switch__led" });
     const pillText = pill.createDiv({ cls: "crisp-radio-pill-switch__text" });
     const pillLabel = pillText.createSpan({
       cls: "crisp-radio-pill-switch__label",
-      text: this.draft.mark ? "高亮 · ON" : "高亮 · OFF",
+      text: this.draft.mark ? t("高亮 · ON", "Highlight · ON") : t("高亮 · OFF", "Highlight · OFF"),
     });
-    pillText.createSpan({ cls: "crisp-radio-pill-switch__sub", text: "文字底色" });
+    pillText.createSpan({ cls: "crisp-radio-pill-switch__sub", text: t("文字底色", "Text background") });
 
     const toggleMark = () => {
       this.draft.mark = !this.draft.mark;
       pill.classList.toggle("is-active", this.draft.mark);
       pill.setAttribute("aria-checked", String(this.draft.mark));
-      pillLabel.textContent = this.draft.mark ? "高亮 · ON" : "高亮 · OFF";
+      pillLabel.textContent = this.draft.mark ? t("高亮 · ON", "Highlight · ON") : t("高亮 · OFF", "Highlight · OFF");
     };
     pill.addEventListener("click", toggleMark);
     pill.addEventListener("keydown", (ev) => {
@@ -345,7 +346,7 @@ export class AnnotationModal extends Modal {
     // 3C. Color Dial
     const colorPanel = controls.createDiv({ cls: "crisp-radio-panel crisp-radio-panel--color" });
     const colorHeader = colorPanel.createDiv({ cls: "crisp-radio-panel__header" });
-    colorHeader.createSpan({ cls: "crisp-radio-panel__title", text: "标注颜色" });
+    colorHeader.createSpan({ cls: "crisp-radio-panel__title", text: t("标注颜色", "Annotation color") });
     const colorBadge = colorHeader.createSpan({ cls: "crisp-radio-panel__badge" });
 
     const colorDial = colorPanel.createDiv({
@@ -382,7 +383,7 @@ export class AnnotationModal extends Modal {
     // Center Custom Color Hub
     const customHub = colorFace.createDiv({
       cls: `crisp-radio-knob__custom-hub${this.draft.color === "custom" ? " is-selected" : ""}`,
-      attr: { role: "button", tabindex: "0", "aria-label": "自定义颜色（全局）", title: "自定义颜色（保存后应用于所有自定义色标注）" },
+      attr: { role: "button", tabindex: "0", "aria-label": t("自定义颜色（全局）", "Custom color (global)"), title: t("自定义颜色（保存后应用于所有自定义色标注）", "Custom color (applies to all annotations using the custom color once saved)") },
     });
     const customJewel = customHub.createDiv({ cls: "crisp-radio-knob__custom-jewel" });
     const curCustomHex = this.customColor;
@@ -478,21 +479,21 @@ export class AnnotationModal extends Modal {
     // 4. Reading Appearance Section: 4 Chunky Tactile Push Keys
     const appSection = this.contentEl.createDiv({ cls: "crisp-radio-appearance-section" });
     const appHeader = appSection.createDiv({ cls: "crisp-radio-appearance-header" });
-    appHeader.createSpan({ cls: "crisp-radio-appearance-title", text: "阅读外观" });
+    appHeader.createSpan({ cls: "crisp-radio-appearance-title", text: t("阅读外观", "Reading appearance") });
 
     const blocksContainer = appSection.createDiv({ cls: "crisp-radio-blocks" });
     const s = this.settings;
     const blockData = () => [
-      { tag: "布局", val: ANNOTATION_LAYOUT_LABELS[s.annotationLayout] || "内联", changed: s.annotationLayout !== DEFAULT_SETTINGS.annotationLayout },
-      { tag: "箭头", val: ARROW_STYLE_LABELS[s.arrowStyle] || "手绘", changed: s.arrowStyle !== DEFAULT_SETTINGS.arrowStyle },
-      { tag: "线型", val: ARROW_STROKE_LABELS[s.arrowStrokeStyle] || "实线", changed: s.arrowStrokeStyle !== DEFAULT_SETTINGS.arrowStrokeStyle },
-      { tag: "字体", val: FONT_MODE_LABELS[s.annotationFontMode] || "内置手写体", changed: s.annotationFontMode !== DEFAULT_SETTINGS.annotationFontMode },
+      { tag: t("布局", "Layout"), val: ANNOTATION_LAYOUT_LABELS[s.annotationLayout] || t("内联", "Inline"), changed: s.annotationLayout !== DEFAULT_SETTINGS.annotationLayout },
+      { tag: t("箭头", "Arrow"), val: ARROW_STYLE_LABELS[s.arrowStyle] || t("手绘", "Hand-drawn"), changed: s.arrowStyle !== DEFAULT_SETTINGS.arrowStyle },
+      { tag: t("线型", "Line style"), val: ARROW_STROKE_LABELS[s.arrowStrokeStyle] || t("实线", "Solid"), changed: s.arrowStrokeStyle !== DEFAULT_SETTINGS.arrowStrokeStyle },
+      { tag: t("字体", "Font"), val: FONT_MODE_LABELS[s.annotationFontMode] || t("内置手写体", "Built-in handwriting"), changed: s.annotationFontMode !== DEFAULT_SETTINGS.annotationFontMode },
     ];
 
     for (const b of blockData()) {
       const block = blocksContainer.createEl("button", {
         cls: "crisp-radio-block" + (b.changed ? " is-changed" : ""),
-        attr: { type: "button", title: "点击打开外观设置" },
+        attr: { type: "button", title: t("点击打开外观设置", "Click to open appearance settings") },
       });
       const bTop = block.createDiv({ cls: "crisp-radio-block__top" });
       bTop.createSpan({ cls: "crisp-radio-block__led" });
@@ -523,7 +524,7 @@ export class AnnotationModal extends Modal {
       attr: { type: "button" },
     });
     appBtn.createSpan({ cls: "crisp-radio-appearance-btn__icon", text: "⚙" });
-    appBtn.createSpan({ cls: "crisp-radio-appearance-btn__text", text: "外观设置 ↗" });
+    appBtn.createSpan({ cls: "crisp-radio-appearance-btn__text", text: t("外观设置 ↗", "Appearance settings ↗") });
     appBtn.addEventListener("click", () => this.onOpenSettings());
 
     const footerRight = footer.createDiv({ cls: "crisp-radio-footer__right" });
@@ -532,7 +533,7 @@ export class AnnotationModal extends Modal {
       attr: { type: "button" },
     });
     cancelBtn.createSpan({ cls: "crisp-radio-btn__key", text: "ESC" });
-    cancelBtn.createSpan({ cls: "crisp-radio-btn__text", text: "取消" });
+    cancelBtn.createSpan({ cls: "crisp-radio-btn__text", text: t("取消", "Cancel") });
     cancelBtn.addEventListener("click", () => this.close());
 
     const submitBtn = footerRight.createEl("button", {
@@ -540,7 +541,7 @@ export class AnnotationModal extends Modal {
       attr: { type: "button" },
     });
     submitBtn.createSpan({ cls: "crisp-radio-btn__led" });
-    submitBtn.createSpan({ cls: "crisp-radio-btn__text", text: this.editing ? "保存修改" : "添加标注" });
+    submitBtn.createSpan({ cls: "crisp-radio-btn__text", text: this.editing ? t("保存修改", "Save changes") : t("添加标注", "Add annotation") });
     submitBtn.createSpan({ cls: "crisp-radio-btn__key", text: /Mac/i.test(navigator.platform) ? "⌘ ↵" : "Ctrl ↵" });
     submitBtn.addEventListener("click", () => this.submit());
 
@@ -589,7 +590,7 @@ export class AnnotationModal extends Modal {
   private submit(): void {
     const note = this.draft.note.trim();
     if (!note) {
-      this.setError("请先写一句简短笔记。");
+      this.setError(t("请先写一句简短笔记。", "Write a short note first."));
       this.noteInput?.inputEl.focus();
       return;
     }
@@ -608,7 +609,7 @@ export class AnnotationModal extends Modal {
     if (this.draft.color === "custom") this.settings.customColor = this.customColor;
     if (this.onSubmit({ ...this.draft, note }) === false) {
       Object.assign(this.settings, previous);
-      this.setError("文档已变化，未写入标注。请复制笔记后重新选择目标。");
+      this.setError(t("文档已变化，未写入标注。请复制笔记后重新选择目标。", "The document changed and the annotation wasn't written. Copy your note and select the target again."));
       return;
     }
     this.close();

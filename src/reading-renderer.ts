@@ -1,4 +1,5 @@
 import { findAnnotations } from "./annotation-syntax";
+import { t } from "./i18n";
 
 let annotationSequence = 0;
 
@@ -203,7 +204,7 @@ export function renderAnnotationsInElement(
       label.setAttribute("role", "button");
       label.setAttribute("aria-keyshortcuts", "Enter Space Shift+Enter");
       label.tabIndex = 0;
-      label.title = "单击或按 Enter 遮罩/揭晓 · 双击或按 Shift+Enter 编辑标注";
+      label.title = t("单击或按 Enter 遮罩/揭晓 · 双击或按 Shift+Enter 编辑标注", "Click or press Enter to mask/reveal · double-click or press Shift+Enter to edit");
       syncMaskAccessibility(label);
       let pointerStartState: AnnotationMaskState | null = null;
       label.addEventListener("click", (event) => {

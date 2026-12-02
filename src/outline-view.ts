@@ -18,6 +18,7 @@ import {
   type VaultAnnotationEntry,
 } from "./vault-annotation-index";
 import type { DraftAction, NoteDraft } from "./drafts";
+import { t } from "./i18n";
 
 export interface OutlineDraftHost {
   list(path: string): NoteDraft[];
@@ -113,7 +114,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "标注中心";
+    return t("标注中心", "Annotation center");
   }
 
   getIcon(): string {
@@ -210,9 +211,9 @@ export class CrispAnnotationsOutlineView extends ItemView {
   private renderLocked(container: HTMLElement): void {
     container.empty();
     const card = container.createDiv({ cls: "crisp-ann-outline-locked" });
-    card.createEl("h4", { text: "Crisp Annotations 未激活" });
-    card.createEl("p", { text: "激活后显示标注和标注中心。标注写在笔记原文里，未激活时按普通文本显示。" });
-    const button = card.createEl("button", { text: "输入授权码", cls: "mod-cta" });
+    card.createEl("h4", { text: t("Crisp Annotations 未激活", "Crisp Annotations is not activated") });
+    card.createEl("p", { text: t("激活后显示标注和标注中心。标注写在笔记原文里，未激活时按普通文本显示。", "Activate to show annotations and the annotation center. Annotations live in your note text and show as plain text until activated.") });
+    const button = card.createEl("button", { text: t("输入授权码", "Enter license key"), cls: "mod-cta" });
     button.addEventListener("click", () => this.openActivation?.());
   }
 
@@ -223,10 +224,10 @@ export class CrispAnnotationsOutlineView extends ItemView {
       cls: "crisp-ann-outline-scope",
     });
     const options: { value: OutlineScope; label: string }[] = [
-      { value: "current", label: "当前文档" },
-      { value: "vault", label: "整个仓库" },
+      { value: "current", label: t("当前文档", "Current note") },
+      { value: "vault", label: t("整个仓库", "Whole vault") },
     ];
-    if (this.draftHost) options.push({ value: "drafts", label: "草稿" });
+    if (this.draftHost) options.push({ value: "drafts", label: t("草稿", "Drafts") });
     if (!this.draftHost && this.outlineScope === "drafts") this.outlineScope = "current";
     for (const option of options) {
       const button = scope.ownerDocument.createElement("button");
@@ -259,7 +260,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
         cls: "crisp-ann-outline-empty",
       });
       empty.createSpan({
-        text: "当前文档没有标注",
+        text: t("当前文档没有标注", "No annotations in this note"),
       });
       return;
     }
@@ -268,7 +269,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
       cls: "crisp-ann-outline-header",
     });
     header.createSpan({
-      text: `标注 (${this.annotations.length})`,
+      text: t(`标注 (${this.annotations.length})`, `Annotations (${this.annotations.length})`),
     });
 
     const list = container.createDiv({
@@ -285,11 +286,11 @@ export class CrispAnnotationsOutlineView extends ItemView {
     const drafts = path && this.draftHost ? [...this.draftHost.list(path)].reverse() : [];
     if (!path || drafts.length === 0) {
       container.createDiv({ cls: "crisp-ann-outline-empty" }).createSpan({
-        text: path ? "选中正文，右键「移入草稿」" : "打开一篇笔记后显示它的草稿",
+        text: path ? t(t("选中正文，右键「移入草稿」", "Select text, then right-click and choose Move to drafts"), "Select text, then right-click and choose Move to drafts") : t(t("打开一篇笔记后显示它的草稿", "Open a note to see its drafts"), "Open a note to see its drafts"),
       });
       return;
     }
-    container.createDiv({ cls: "crisp-ann-outline-header" }).createSpan({ text: `草稿 (${drafts.length})` });
+    container.createDiv({ cls: "crisp-ann-outline-header" }).createSpan({ text: t(`草稿 (${drafts.length})`, `Drafts (${drafts.length})`) });
     const list = container.createDiv({ cls: "crisp-ann-outline-list" });
     for (const draft of drafts) {
       const item = list.createDiv({ cls: "crisp-ann-draft" });
@@ -299,9 +300,9 @@ export class CrispAnnotationsOutlineView extends ItemView {
       const actions = meta.createDiv({ cls: "crisp-ann-draft__actions" });
       const removing = this.pendingDraftRemoval === draft.id;
       for (const action of [
-        { value: "insert", label: "插回光标处", icon: "corner-down-left" },
-        { value: "copy", label: "复制", icon: "copy" },
-        { value: "remove", label: removing ? "再点一次删除" : "删除", icon: removing ? "check" : "trash-2" },
+        { value: "insert", label: t("插回光标处", "Insert at cursor"), icon: "corner-down-left" },
+        { value: "copy", label: t("复制", "Copy"), icon: "copy" },
+        { value: "remove", label: removing ? t("再点一次删除", "Click again to delete") : t("删除", "Delete"), icon: removing ? "check" : "trash-2" },
       ] as const) {
         const button = actions.ownerDocument.createElement("button");
         button.type = "button";
@@ -331,8 +332,8 @@ export class CrispAnnotationsOutlineView extends ItemView {
     const search = toolbar.ownerDocument.createElement("input");
     search.type = "search";
     search.className = "crisp-ann-outline-search__input";
-    search.placeholder = "搜索原文、标注或文件…";
-    search.setAttribute("aria-label", "搜索全库标注");
+    search.placeholder = t("搜索原文、标注或文件…", "Search text, annotations or files…");
+    search.setAttribute("aria-label", t("搜索全库标注", "Search annotations in the vault"));
     search.value = this.searchQuery;
     // Only the result list is rebuilt, so the input keeps focus and IME composition.
     search.addEventListener("input", (event) => {
@@ -349,11 +350,11 @@ export class CrispAnnotationsOutlineView extends ItemView {
 
     const color = toolbar.ownerDocument.createElement("select");
     color.className = "crisp-ann-outline-search__color dropdown";
-    color.setAttribute("aria-label", "按颜色筛选标注");
+    color.setAttribute("aria-label", t("按颜色筛选标注", "Filter annotations by color"));
     for (const value of ["all", ...ANNOTATION_COLORS] as const) {
       const option = color.ownerDocument.createElement("option");
       option.value = value;
-      option.textContent = value === "all" ? "全部颜色" : COLOR_LABELS[value];
+      option.textContent = value === "all" ? t(t("全部颜色", "All colors"), "All colors") : COLOR_LABELS[value];
       option.selected = value === this.colorFilter;
       color.appendChild(option);
     }
@@ -382,10 +383,10 @@ export class CrispAnnotationsOutlineView extends ItemView {
       });
       empty.createSpan({
         text: this.vaultLoading
-          ? "正在索引仓库标注…"
+          ? t("正在索引仓库标注…", "Indexing vault annotations…")
           : this.searchQuery.trim() || this.colorFilter !== "all"
-            ? "没有匹配的标注"
-            : "仓库中还没有标注",
+            ? t("没有匹配的标注", "No matching annotations")
+            : t("仓库中还没有标注", "No annotations in the vault yet"),
       });
       return;
     }
@@ -395,8 +396,8 @@ export class CrispAnnotationsOutlineView extends ItemView {
     });
     header.createSpan({
       text: entries.length === this.vaultAnnotations.length
-        ? `全库标注 (${entries.length})`
-        : `筛选结果 (${entries.length}/${this.vaultAnnotations.length})`,
+        ? t(`全库标注 (${entries.length})`, `Vault annotations (${entries.length})`)
+        : t(`筛选结果 (${entries.length}/${this.vaultAnnotations.length})`, `Results (${entries.length}/${this.vaultAnnotations.length})`),
     });
 
     const groups = new Map<string, VaultAnnotationEntry[]>();
@@ -475,7 +476,7 @@ export class CrispAnnotationsOutlineView extends ItemView {
     if (!annotation.spec.mark) {
       meta.createSpan({
         cls: "crisp-ann-outline-item__no-mark",
-        text: "无高亮",
+        text: t("无高亮", "No highlight"),
       });
     }
 
@@ -492,19 +493,19 @@ export class CrispAnnotationsOutlineView extends ItemView {
         sourceLeaf: vaultEntry ? null : this.sourceLeaf,
       };
       const actionList: { value: OutlineAnnotationAction; label: string; icon: string }[] = [
-        { value: "edit", label: "编辑标注", icon: "pencil" },
+        { value: "edit", label: t("编辑标注", "Edit annotation"), icon: "pencil" },
         {
           value: "toggle-mark",
-          label: annotation.spec.mark ? "关闭原文高亮" : "开启原文高亮",
+          label: annotation.spec.mark ? t("关闭原文高亮", "Turn off highlight") : t("开启原文高亮", "Turn on highlight"),
           icon: "highlighter",
         },
-        { value: "copy", label: "复制标注内容", icon: "copy" },
+        { value: "copy", label: t("复制标注内容", "Copy annotation"), icon: "copy" },
       ];
       // Crisp Pulse 可用时才出现；没装 Pulse 时标注中心和原来一样
       if (filePath && this.canSendToPulse?.()) {
-        actionList.push({ value: "pulse", label: "记为想法（Crisp Pulse）", icon: "feather" });
+        actionList.push({ value: "pulse", label: t("记为想法（Crisp Pulse）", "Save as memo (Crisp Pulse)"), icon: "feather" });
       }
-      actionList.push({ value: "remove", label: "删除标注", icon: "trash-2" });
+      actionList.push({ value: "remove", label: t("删除标注", "Remove annotation"), icon: "trash-2" });
       for (const action of actionList) {
         const button = actions.ownerDocument.createElement("button");
         button.type = "button";
@@ -617,5 +618,6 @@ export class CrispAnnotationsOutlineView extends ItemView {
 function formatDraftTime(time: number): string {
   const date = new Date(time);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getMonth() + 1}月${date.getDate()}日 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  const clock = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return t(`${date.getMonth() + 1}月${date.getDate()}日 ${clock}`, `${date.getMonth() + 1}/${date.getDate()} ${clock}`);
 }

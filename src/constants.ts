@@ -1,52 +1,53 @@
 import type { AnnotationPlace, AnnotationColor } from "./annotation-syntax";
 import type { AnnotationFontMode, ArrowStyle, ArrowStrokeStyle, AnnotationLayout } from "./settings";
+import { t } from "./i18n";
 
 export const PLACE_LABELS: Record<AnnotationPlace, string> = {
-  top: "上方",
-  "top-right": "右上方",
-  right: "右侧",
-  "bottom-right": "右下方",
-  bottom: "下方",
-  "bottom-left": "左下方",
-  left: "左侧",
-  "top-left": "左上方",
+  top: t("上方", "Above"),
+  "top-right": t("右上方", "Top right"),
+  right: t("右侧", "Right"),
+  "bottom-right": t("右下方", "Bottom right"),
+  bottom: t("下方", "Below"),
+  "bottom-left": t("左下方", "Bottom left"),
+  left: t("左侧", "Left"),
+  "top-left": t("左上方", "Top left"),
 };
 
 export const COLOR_LABELS: Record<AnnotationColor, string> = {
-  neutral: "中性",
-  amber: "琥珀",
-  orange: "橙色",
-  blue: "蓝色",
-  green: "绿色",
-  red: "红色",
-  purple: "紫色",
-  rainbow: "彩虹",
-  custom: "自定义",
+  neutral: t("中性", "Neutral"),
+  amber: t("琥珀", "Amber"),
+  orange: t("橙色", "Orange"),
+  blue: t("蓝色", "Blue"),
+  green: t("绿色", "Green"),
+  red: t("红色", "Red"),
+  purple: t("紫色", "Purple"),
+  rainbow: t("彩虹", "Rainbow"),
+  custom: t("自定义", "Custom"),
 };
 
 export const ARROW_STYLE_LABELS: Record<ArrowStyle, string> = {
-  "hand-drawn": "手绘",
-  straight: "直线",
-  "custom-curve": "自定义曲线",
-  spiral: "螺旋",
-  wavy: "波浪线",
-  "double-underline": "双线",
+  "hand-drawn": t("手绘", "Hand-drawn"),
+  straight: t("直线", "Straight"),
+  "custom-curve": t("自定义曲线", "Custom curve"),
+  spiral: t("螺旋", "Spiral"),
+  wavy: t("波浪线", "Wavy"),
+  "double-underline": t("双线", "Double underline"),
 };
 
 export const FONT_MODE_LABELS: Record<AnnotationFontMode, string> = {
-  handwritten: "内置手写体",
-  body: "跟随正文",
-  custom: "自定义字体",
+  handwritten: t("内置手写体", "Built-in handwriting"),
+  body: t("跟随正文", "Match body text"),
+  custom: t("自定义字体", "Custom font"),
 };
 
 export const ARROW_STROKE_LABELS: Record<ArrowStrokeStyle, string> = {
-  solid: "实线",
-  dashed: "虚线",
+  solid: t("实线", "Solid"),
+  dashed: t("虚线", "Dashed"),
 };
 
 export const ANNOTATION_LAYOUT_LABELS: Record<AnnotationLayout, string> = {
-  inline: "内联",
-  "smart-margins": "智能页边",
-  "left-margin": "左侧页边",
-  "right-margin": "右侧页边",
+  inline: t("内联", "Inline"),
+  "smart-margins": t("智能页边", "Smart margins"),
+  "left-margin": t("左侧页边", "Left margin"),
+  "right-margin": t("右侧页边", "Right margin"),
 };
