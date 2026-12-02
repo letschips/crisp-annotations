@@ -198,9 +198,9 @@ export async function verifyLicenseCode(
         )
       ]);
 
-      let cloudResult: { valid?: boolean; reason?: string; message?: string; errorType?: string } | null = null;
+      let cloudResult: { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string; errorType?: string } | null = null;
       try {
-        cloudResult = res.json as { valid?: boolean; reason?: string; message?: string; errorType?: string };
+        cloudResult = res.json as { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string; errorType?: string };
       } catch {
         cloudResult = null;
       }
@@ -214,7 +214,7 @@ export async function verifyLicenseCode(
       if (isAuthDenial) {
         return {
           valid: false,
-          reason: cloudResult?.reason || t("授权已被服务端拒绝或设备数已达上限", "The license was rejected by the server, or the device limit has been reached")
+          reason: t(cloudResult?.reason ?? "", cloudResult?.reasonEn ?? cloudResult?.reason ?? "") || t("授权已被服务端拒绝或设备数已达上限", "The license was rejected by the server, or the device limit has been reached")
         };
       }
 
@@ -223,7 +223,7 @@ export async function verifyLicenseCode(
         return {
           valid: true,
           payload,
-          message: cloudResult.message
+          message: (t(cloudResult.message ?? "", cloudResult.messageEn ?? cloudResult.message ?? "") || cloudResult.message)
         };
       }
 
