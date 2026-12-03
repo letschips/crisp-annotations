@@ -136,10 +136,6 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 - 插件只处理当前仓库中的 Markdown 与本地设置，不联网、不上传笔记，也不包含遥测。
 - 标注语法保存在 Markdown 中；停用插件后，原始文字与元数据仍然可见、可编辑。
 
-## 开发检查
-
-```sh
-npm run check
-```
+## 授权与第三方来源
 
 授权与第三方来源见 `LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `assets/OFL.txt`。
