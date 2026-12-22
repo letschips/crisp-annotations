@@ -2146,9 +2146,15 @@ body.is-mobile .crisp-ann-margin-connectors {
  * -------------------------------------------------------------------------- */
 
 .crisp-ann-outline-view {
-  padding: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.crisp-ann-outline-view [hidden] {
+  display: none !important;
 }
 
 /* Unactivated: the annotation center shows only this card. */
@@ -2172,167 +2178,297 @@ body.is-mobile .crisp-ann-margin-connectors {
   line-height: 1.6;
 }
 
-.crisp-ann-outline-scope {
+/* Every button in the pane is qualified with the view class: Obsidian and themes
+   style button:not(.clickable-icon) with a fill and a bevel. */
+.crisp-ann-outline-view .crisp-ann-outline-scope {
   display: grid;
+  flex: 0 0 auto;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 3px;
-  margin: 12px 12px 6px;
+  gap: 2px;
+  margin: 12px 12px 8px;
   border-radius: 9px;
-  background: var(--background-secondary);
-  padding: 3px;
+  background: color-mix(in srgb, var(--text-normal) 6%, transparent);
+  padding: 2px;
 }
 
-.crisp-ann-outline-scope__button {
+.crisp-ann-outline-view button.crisp-ann-outline-scope__button {
   min-width: 0;
-  min-height: 30px;
+  height: 28px;
   border: 0;
   border-radius: 7px;
   background: transparent;
   box-shadow: none;
+  padding: 0 6px;
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1;
+  cursor: pointer;
 }
 
-.crisp-ann-outline-scope__button[aria-pressed="true"] {
-  background: var(--background-primary);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+.crisp-ann-outline-view button.crisp-ann-outline-scope__button:hover {
   color: var(--text-normal);
 }
 
-.crisp-ann-outline-search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-  padding: 6px 12px 2px;
+.crisp-ann-outline-view button.crisp-ann-outline-scope__button[aria-pressed="true"] {
+  background: var(--background-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  color: var(--text-normal);
+  font-weight: 600;
 }
 
-.crisp-ann-outline-search__input,
-.crisp-ann-outline-search__color {
+/* The page color is darker than the track in dark mode, so lift the selection instead. */
+.theme-dark .crisp-ann-outline-view button.crisp-ann-outline-scope__button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-normal) 15%, transparent);
+}
+
+.crisp-ann-outline-search {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 4px;
+}
+
+.crisp-ann-outline-view .crisp-ann-outline-search__input {
+  width: 100%;
   min-width: 0;
-  height: 32px;
+  height: 30px;
   margin: 0;
-  border-color: color-mix(
-    in srgb,
-    var(--background-modifier-border) 72%,
-    transparent
-  );
+  border-color: color-mix(in srgb, var(--background-modifier-border) 72%, transparent);
   border-radius: 8px;
   background-color: var(--background-primary);
   font-size: var(--font-ui-smaller);
 }
 
-.crisp-ann-outline-search__input {
-  width: 100%;
+.crisp-ann-outline-search__color {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline-start: -2px;
 }
 
-.crisp-ann-outline-search__color {
-  width: 92px;
-  padding-inline: 9px 24px;
+.crisp-ann-outline-view button.crisp-ann-outline-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-filter:hover {
+  background: var(--background-modifier-hover);
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-filter[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text-normal) 12%, transparent);
+  color: var(--text-normal);
+}
+
+/* One dot for every place a color is shown, driven by the palette the notes use. */
+.crisp-ann-dot {
+  display: block;
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--crisp-ann-color);
+}
+
+.crisp-ann-dot.crisp-ann--rainbow {
+  background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ef4444);
+}
+
+.crisp-ann-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.crisp-ann-swatches button.crisp-ann-swatch {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  place-items: center;
+  cursor: pointer;
+}
+
+.crisp-ann-swatches button.crisp-ann-swatch .crisp-ann-dot {
+  width: 14px;
+  height: 14px;
+}
+
+.crisp-ann-swatches button.crisp-ann-swatch:hover {
+  background: var(--background-modifier-hover);
+}
+
+.crisp-ann-swatches button.crisp-ann-swatch[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+
+.crisp-ann-outline-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 12px;
 }
 
 .crisp-ann-outline-header {
-  padding: 12px 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 4px 10px 4px 16px;
   color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+
+.crisp-ann-outline-header__tools {
+  display: flex;
+  gap: 2px;
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-header__tool {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  place-items: center;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-header__tool:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.crisp-ann-outline-header__tool svg {
+  width: 15px;
+  height: 15px;
 }
 
 .crisp-ann-outline-empty {
-  padding: 24px 16px;
-  color: var(--text-faint);
-  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 20px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.6;
   text-align: center;
+  text-wrap: balance;
 }
 
 .crisp-ann-outline-list {
   display: flex;
   flex-direction: column;
+  padding: 0 8px;
 }
 
 .crisp-ann-outline-list--vault {
-  gap: 8px;
-  padding: 0 8px 14px;
+  gap: 2px;
 }
 
-.crisp-ann-outline-file-group {
-  overflow: hidden;
-  border: 1px solid color-mix(
-    in srgb,
-    var(--background-modifier-border) 62%,
-    transparent
-  );
-  border-radius: 10px;
-  background: color-mix(
-    in srgb,
-    var(--background-secondary) 42%,
-    transparent
-  );
-}
-
-.crisp-ann-outline-file-group__header {
+.crisp-ann-outline-view button.crisp-ann-outline-file-group__header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 10px 1px;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 8px 0 4px;
+  color: var(--text-normal);
+  text-align: start;
+  cursor: pointer;
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-file-group__header:hover {
+  background: var(--background-modifier-hover);
+}
+
+.crisp-ann-outline-file-group__chevron {
+  display: grid;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  place-items: center;
+}
+
+.crisp-ann-outline-file-group__chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+[aria-expanded="true"] > .crisp-ann-outline-file-group__chevron {
+  transform: rotate(90deg);
 }
 
 .crisp-ann-outline-file-group__name {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
-  color: var(--text-normal);
   font-size: var(--font-ui-small);
-  font-weight: 620;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The folder only takes what the file name leaves over. */
+.crisp-ann-outline-file-group__path {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .crisp-ann-outline-file-group__count {
   flex: 0 0 auto;
-  min-width: 18px;
-  border-radius: 999px;
-  background: var(--background-modifier-hover);
-  padding: 1px 5px;
+  margin-inline-start: auto;
   color: var(--text-muted);
-  font-size: 0.68rem;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.crisp-ann-outline-file-group__path {
-  overflow: hidden;
-  padding: 1px 10px 7px;
-  color: var(--text-faint);
-  font-size: 0.68rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.crisp-ann-outline-file-group .crisp-ann-outline-item {
-  padding-inline: 10px;
-}
-
-.crisp-ann-outline-file-group .crisp-ann-outline-item:last-child {
-  border-bottom: 0;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
 }
 
 .crisp-ann-outline-item {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 16px;
+  gap: 4px;
+  border-radius: 8px;
+  padding: 8px 8px 8px 0;
   cursor: pointer;
-  border-bottom: 1px solid color-mix(
-    in srgb,
-    var(--background-modifier-border) 40%,
-    transparent
-  );
-  transition: background-color 100ms ease-out;
 }
 
 .crisp-ann-outline-item:hover {
@@ -2340,50 +2476,106 @@ body.is-mobile .crisp-ann-margin-connectors {
 }
 
 .crisp-ann-outline-item.is-active {
-  background: color-mix(in srgb, var(--interactive-accent) 9%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(
-    in srgb,
-    var(--interactive-accent) 68%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
 }
 
-.crisp-ann-outline-item.is-active .crisp-ann-outline-item__target {
+.crisp-ann-outline-item:focus-visible,
+.crisp-ann-outline-view button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+.crisp-ann-outline-item .crisp-ann-swatches {
+  flex: 1 0 100%;
+  padding-inline-start: 24px;
+}
+
+.crisp-ann-outline-view button.crisp-ann-outline-item__color {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 22px;
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  opacity: 1;
+  place-items: center;
+  cursor: pointer;
+}
+
+.crisp-ann-outline-item__color:not(:disabled):hover .crisp-ann-dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--crisp-ann-color) 30%, transparent);
+}
+
+.crisp-ann-outline-item__body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.crisp-ann-outline-item__target,
+.crisp-ann-outline-item__note {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* The quote wears its highlight, so an annotation without one is recognizable at a glance. */
+.crisp-ann-outline-item__target {
+  -webkit-line-clamp: 2;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--crisp-ann-color) 18%, transparent);
+  padding: 0 5px;
   color: var(--text-normal);
+}
+
+.crisp-ann-outline-item.is-unmarked .crisp-ann-outline-item__target {
+  background: transparent;
+  padding: 0;
+}
+
+.crisp-ann-outline-item__note {
+  -webkit-line-clamp: 3;
+  color: var(--text-muted);
+}
+
+.crisp-ann-outline-item .crisp-ann-outline-hit {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--interactive-accent) 32%, transparent);
+  padding: 0;
+  color: inherit;
 }
 
 .crisp-ann-outline-item__actions {
   position: absolute;
-  top: 6px;
-  right: 7px;
+  top: 5px;
+  right: 5px;
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 2px;
-  border: 1px solid color-mix(
-    in srgb,
-    var(--background-modifier-border) 72%,
-    transparent
-  );
+  gap: 1px;
   border-radius: 8px;
-  background: color-mix(
-    in srgb,
-    var(--background-primary) 94%,
-    transparent
-  );
-  box-shadow: 0 3px 10px rgb(0 0 0 / 8%);
+  background: var(--background-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-normal) 10%, transparent), 0 2px 8px rgb(0 0 0 / 10%);
   padding: 2px;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-2px);
-  transition: opacity 100ms ease-out, transform 100ms ease-out;
 }
 
 .crisp-ann-outline-item:hover .crisp-ann-outline-item__actions,
 .crisp-ann-outline-item:focus-within .crisp-ann-outline-item__actions {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
 }
 
 /* 带上外层类和 button：盖过 Obsidian 的 button:not(.clickable-icon) 灰底和描边阴影 */
@@ -2402,6 +2594,7 @@ body.is-mobile .crisp-ann-margin-connectors {
   box-shadow: none;
   padding: 5px;
   color: var(--text-muted);
+  cursor: pointer;
 }
 
 .crisp-ann-outline-item__actions button.crisp-ann-outline-item__action:hover,
@@ -2416,38 +2609,28 @@ body.is-mobile .crisp-ann-margin-connectors {
   color: var(--text-error);
 }
 
+.crisp-ann-outline-item__actions button.crisp-ann-outline-item__action.is-confirming {
+  background: var(--text-error);
+  color: var(--background-primary);
+}
+
 .crisp-ann-outline-item__action svg {
   width: 14px;
   height: 14px;
 }
 
+/* 触屏：按钮常驻，挪到文字下面单独一行，不挤占原文宽度；按钮放大到手指好点的尺寸 */
 @media (hover: none) {
   .crisp-ann-outline-item__actions {
     position: static;
-    flex: 0 0 auto;
-    border: 0;
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    gap: 4px;
     background: transparent;
     box-shadow: none;
     padding: 0;
     opacity: 1;
     pointer-events: auto;
-    transform: none;
-  }
-
-  .crisp-ann-outline-item__meta {
-    display: none;
-  }
-
-  /* 触屏：按钮常驻时挪到文字下面单独一行，不再挤占原文宽度；按钮放大到手指好点的尺寸 */
-  .crisp-ann-outline-item {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-
-  .crisp-ann-outline-item__actions {
-    flex: 1 0 100%;
-    justify-content: flex-end;
-    gap: 4px;
   }
 
   .crisp-ann-outline-item__actions button.crisp-ann-outline-item__action {
@@ -2464,75 +2647,30 @@ body.is-mobile .crisp-ann-margin-connectors {
     height: 17px;
   }
 
-  /* 没有悬停提示可看全文，原文和批注多给几行再省略 */
-  .crisp-ann-outline-item__target,
-  .crisp-ann-outline-item__note {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  .crisp-ann-outline-view button.crisp-ann-outline-scope__button,
+  .crisp-ann-outline-view button.crisp-ann-outline-filter,
+  .crisp-ann-outline-view button.crisp-ann-outline-header__tool {
+    min-width: 36px;
+    height: 36px;
   }
 
-  .crisp-ann-outline-item__target {
-    -webkit-line-clamp: 2;
+  .crisp-ann-outline-view .crisp-ann-outline-search__input {
+    height: 36px;
   }
 
-  .crisp-ann-outline-item__note {
-    -webkit-line-clamp: 3;
+  .crisp-ann-outline-view button.crisp-ann-outline-file-group__header {
+    height: 40px;
   }
-}
 
-.crisp-ann-outline-item__color {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  font-size: 0.75rem;
-  line-height: 1;
-}
+  .crisp-ann-swatches button.crisp-ann-swatch {
+    width: 34px;
+    height: 34px;
+  }
 
-.crisp-ann-outline-item__body {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.crisp-ann-outline-item__target {
-  font-weight: 600;
-  font-size: 0.92rem;
-  color: var(--text-normal);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.crisp-ann-outline-item__note {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.crisp-ann-outline-item__meta {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.crisp-ann-outline-item__place {
-  font-size: 0.72rem;
-  color: var(--text-faint);
-  white-space: nowrap;
-}
-
-.crisp-ann-outline-item__no-mark {
-  font-size: 0.68rem;
-  color: var(--text-faint);
-  font-style: italic;
-  white-space: nowrap;
+  .crisp-ann-swatches button.crisp-ann-swatch .crisp-ann-dot {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -2734,6 +2872,11 @@ body.is-mobile .crisp-ann-margin-connectors {
   margin-bottom: 0.35rem !important;
 }
 
+/* The field has no label; its empty name column would indent the input. */
+.crisp-ann-quick-modal__field .setting-item-info {
+  display: none;
+}
+
 .crisp-ann-quick-modal__field .setting-item-control {
   width: 100%;
 }
@@ -2745,6 +2888,10 @@ body.is-mobile .crisp-ann-margin-connectors {
   border: 1px solid var(--background-modifier-border) !important;
   background: var(--background-primary) !important;
   font-size: 0.95rem !important;
+}
+
+.crisp-ann-quick-modal .crisp-ann-swatches {
+  margin: 8px 0 4px -5px;
 }
 
 .crisp-ann-quick-modal__footer {
@@ -2775,7 +2922,6 @@ body.is-mobile .crisp-ann-margin-connectors {
 
 /* Native glass trial: preserve annotation pigments and selected controls. */
 body.is-translucent:not(.is-popout-window):not(.is-popout-modal) .crisp-ann-outline-view {
-  --ann-glass-fill: color-mix(in srgb, var(--background-primary) 14%, transparent);
   --ann-glass-control: color-mix(in srgb, var(--text-normal) 6%, transparent);
   --ann-glass-edge: color-mix(in srgb, var(--text-normal) 13%, transparent);
   --ann-glass-rim: rgba(255,255,255,0.16);
@@ -2788,13 +2934,7 @@ body.is-translucent.theme-light:not(.is-popout-window):not(.is-popout-modal) .cr
 body.is-translucent:not(.is-popout-window):not(.is-popout-modal) .crisp-ann-outline-view {
   background: transparent !important;
 }
-body.is-translucent:not(.is-popout-window):not(.is-popout-modal) .crisp-ann-outline-view .crisp-ann-outline-file-group {
-  background: var(--ann-glass-fill);
-  border-color: var(--ann-glass-edge);
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 var(--ann-glass-rim);
-}
-body.is-translucent:not(.is-popout-window):not(.is-popout-modal) .crisp-ann-outline-view :is(.crisp-ann-outline-search__input,.crisp-ann-outline-search__color) {
+body.is-translucent:not(.is-popout-window):not(.is-popout-modal) .crisp-ann-outline-view .crisp-ann-outline-search__input {
   background-color: var(--ann-glass-control) !important;
   border-color: var(--ann-glass-edge);
   box-shadow: inset 0 1px 0 var(--ann-glass-rim);
@@ -2941,16 +3081,16 @@ body .modal.crisp-ann-dialog {
   --crisp-radio-day-lcd-border: #98a68c;
   --crisp-radio-day-lcd-text: #1d2b1a;
   --crisp-radio-day-lcd-faint: #546551;
-  /* Dials in Day Mode: Noticeably deeper contrast against #D9D9D7 */
-  --crisp-radio-day-dish-bg: #afa9a1;
-  --crisp-radio-day-dish-border: #8f8981;
-  --crisp-radio-day-knob-face: #c0bbb2;
-  --crisp-radio-day-knob-border: #948f86;
-  --crisp-radio-day-knob-shadow: 0 5px 14px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  /* Dials in Day Mode: a pale knob in a recessed dish, readable on both white and #D9D9D7 */
+  --crisp-radio-day-dish-bg: #d2d1cc;
+  --crisp-radio-day-dish-border: #b9b8b2;
+  --crisp-radio-day-knob-face: linear-gradient(160deg, #fbfaf8, #e6e5e0);
+  --crisp-radio-day-knob-border: #bdbcb6;
+  --crisp-radio-day-knob-shadow: 0 6px 14px rgba(40, 38, 32, 0.2), 0 1px 2px rgba(40, 38, 32, 0.14), inset 0 1px 0 #ffffff;
   --crisp-radio-day-needle: #1c1e20;
-  --crisp-radio-day-needle-tip: #e25c34;
-  --crisp-radio-day-block-bg: #eceae5;
-  --crisp-radio-day-block-border: #c4c2bc;
+  --crisp-radio-warn: #e25c34;
+  --crisp-radio-day-block-bg: #f1f0ec;
+  --crisp-radio-day-block-border: #d6d5cf;
   --crisp-radio-day-block-text: #2a2c2e;
   --crisp-radio-day-text-primary: #242628;
   --crisp-radio-day-text-muted: #585c64;
@@ -2966,11 +3106,10 @@ body .modal.crisp-ann-dialog {
   --crisp-radio-night-lcd-faint: #4e6b52;
   --crisp-radio-night-dish-bg: #151719;
   --crisp-radio-night-dish-border: #24272c;
-  --crisp-radio-night-knob-face: #282c31;
+  --crisp-radio-night-knob-face: linear-gradient(160deg, #363b41, #24272b);
   --crisp-radio-night-knob-border: #3b4048;
   --crisp-radio-night-knob-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   --crisp-radio-night-needle: #f0f3f6;
-  --crisp-radio-night-needle-tip: #34d399;
   --crisp-radio-night-block-bg: #26292d;
   --crisp-radio-night-block-border: #383c42;
   --crisp-radio-night-block-text: #d8dce2;
@@ -3047,6 +3186,7 @@ body.theme-dark .crisp-radio-dialog .modal-close-button:hover {
 
 /* Main Modal Content Padding & Layout */
 .crisp-radio-modal {
+  --crisp-radio-accent: var(--crisp-ann-color);
   display: flex !important;
   flex-direction: column !important;
   gap: 14px !important;
@@ -3097,6 +3237,15 @@ body.theme-dark .crisp-radio-header__icon {
 }
 body.theme-dark .crisp-radio-header__title {
   color: var(--crisp-radio-night-text-primary);
+}
+
+/* Speaker grille */
+.crisp-radio-header::after {
+  flex: 0 1 132px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.3px, transparent 1.7px) 0 0 / 6px 6px;
+  content: "";
+  opacity: 0.2;
 }
 
 /* 2. Note Screen (LCD Cassette Window) */
@@ -3157,14 +3306,14 @@ body.theme-dark .crisp-radio-screen__rec.is-active {
 /* Textarea with clean padding to avoid clipping top-left rounded border */
 .crisp-radio-screen__textarea {
   width: 100% !important;
-  min-height: 68px !important;
-  max-height: 140px !important;
+  min-height: 56px !important;
+  max-height: 168px !important;
   background: transparent !important;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
-  resize: vertical !important;
-  padding: 6px 10px !important;
+  resize: none !important;
+  padding: 2px 0 !important;
   font-size: 15.5px !important;
   font-weight: 600 !important;
   line-height: 1.55 !important;
@@ -3226,7 +3375,7 @@ body.theme-dark .crisp-radio-screen__bottom {
   opacity: 0.85;
 }
 .crisp-radio-screen__seg.is-warn.is-lit {
-  background: var(--crisp-radio-day-needle-tip);
+  background: var(--crisp-radio-warn);
 }
 body.theme-dark .crisp-radio-screen__seg.is-lit {
   background: var(--crisp-radio-night-lcd-text);
@@ -3262,9 +3411,8 @@ body.theme-dark .crisp-radio-screen__seg.is-warn.is-lit {
 .crisp-radio-panel__header {
   width: 100%;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 4px;
+  justify-content: center;
+  align-items: baseline;
 }
 .crisp-radio-panel__title {
   font-size: 11.5px;
@@ -3276,18 +3424,12 @@ body.theme-dark .crisp-radio-panel__title {
   color: var(--crisp-radio-night-text-muted);
 }
 .crisp-radio-panel__badge {
-  font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  font-size: 12px;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.07);
   color: var(--crisp-radio-day-text-primary);
-  letter-spacing: 0.02em;
 }
 body.theme-dark .crisp-radio-panel__badge {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--crisp-radio-night-text-muted);
+  color: var(--crisp-radio-night-text-primary);
 }
 
 /* Rotary Dial Container & Sunken Dish Bezel */
@@ -3372,12 +3514,12 @@ body.theme-dark .crisp-radio-dial-tick.is-selected {
 }
 .crisp-radio-dial-tick.is-selected .crisp-radio-dial-tick__icon {
   opacity: 1;
-  color: var(--crisp-radio-day-needle-tip);
+  color: var(--crisp-radio-accent);
   font-weight: 900;
   transform: scale(1.25);
 }
 body.theme-dark .crisp-radio-dial-tick.is-selected .crisp-radio-dial-tick__icon {
-  color: var(--crisp-radio-night-needle-tip);
+  color: var(--crisp-radio-accent);
 }
 
 /* 3C. Color Dial Pips (Pure Beads, Clean Rim) */
@@ -3412,25 +3554,21 @@ body.theme-dark .crisp-radio-dial-tick.is-selected .crisp-radio-dial-tick__icon 
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.5);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: var(--crisp-ann-color);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 body.theme-dark .crisp-radio-dial-color-pip__core {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.35);
   border: 1.5px solid rgba(255, 255, 255, 0.4);
 }
+.crisp-radio-dial-color-pip__core.crisp-ann--rainbow {
+  background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ef4444);
+}
 .crisp-radio-dial-color-pip:hover .crisp-radio-dial-color-pip__core {
   box-shadow: 0 0 7px currentColor;
 }
 .crisp-radio-dial-color-pip.is-selected {
   transform: rotate(var(--pip-angle)) translateY(-53px) rotate(calc(-1 * var(--pip-angle))) scale(1.28);
-}
-.crisp-radio-dial-color-pip.is-selected .crisp-radio-dial-color-pip__core {
-  border: 2px solid #2563eb;
-  box-shadow: 0 0 8px rgba(37, 99, 235, 0.75);
-}
-body.theme-dark .crisp-radio-dial-color-pip.is-selected .crisp-radio-dial-color-pip__core {
-  border: 2px solid #60a5fa;
-  box-shadow: 0 0 9px rgba(96, 165, 250, 0.85);
 }
 
 /* Knob Center Wheel (Rotating) */
@@ -3496,19 +3634,19 @@ body.theme-dark .crisp-radio-knob__needle-line {
   height: 5px;
   margin-left: -2.5px;
   border-radius: 50%;
-  background: var(--crisp-radio-day-needle-tip);
+  background: var(--crisp-radio-accent);
 }
 body.theme-dark .crisp-radio-knob__needle-tip {
-  background: var(--crisp-radio-night-needle-tip);
-  box-shadow: 0 0 5px var(--crisp-radio-night-needle-tip);
+  background: var(--crisp-radio-accent);
+  box-shadow: 0 0 5px var(--crisp-radio-accent);
 }
 
 .crisp-radio-knob__center-cap {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f2f0eb 0%, #b8b5ad 70%, #8a877f 100%);
-  border: 1px solid #8e8b83;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #dddcd7 70%, #c6c5bf 100%);
+  border: 1px solid #bdbcb6;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 body.theme-dark .crisp-radio-knob__center-cap {
@@ -3522,8 +3660,8 @@ body.theme-dark .crisp-radio-knob__center-cap {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #bab6ae;
-  border: 1px solid #8c8880;
+  background: #dddcd7;
+  border: 1px solid #bdbcb6;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   display: flex;
   flex-direction: column;
@@ -3542,118 +3680,98 @@ body.theme-dark .crisp-radio-knob__custom-hub {
 }
 .crisp-radio-knob__custom-hub:hover {
   transform: scale(1.08);
-  border-color: #2563eb;
 }
 .crisp-radio-knob__custom-hub.is-selected {
-  border-color: #2563eb;
-  box-shadow: 0 0 8px rgba(37, 99, 235, 0.5), inset 0 1px 0 #ffffff;
-}
-body.theme-dark .crisp-radio-knob__custom-hub.is-selected {
-  border-color: #60a5fa;
-  box-shadow: 0 0 10px rgba(96, 165, 250, 0.6);
+  border-color: var(--crisp-radio-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--crisp-radio-accent) 45%, transparent);
 }
 .crisp-radio-knob__custom-jewel {
-  width: 14px;
-  height: 14px;
+  display: grid;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  place-items: center;
 }
-.crisp-radio-knob__custom-label {
-  font-size: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-  font-weight: 800;
-  color: var(--crisp-radio-day-text-primary);
-  line-height: 1;
-}
-body.theme-dark .crisp-radio-knob__custom-label {
-  color: var(--crisp-radio-night-text-primary);
+.crisp-radio-knob__custom-jewel svg {
+  width: 12px;
+  height: 12px;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55));
 }
 .crisp-radio-hidden-color-picker {
   display: none !important;
 }
 
-/* 3B. Center Pill Switch: Highlight Target */
+/* 3B. Center Switch: Highlight Target. Thumb up is on, lit in the picked color. */
 .crisp-radio-pill-switch {
-  width: 66px;
-  height: 110px;
-  border-radius: 33px;
-  background: var(--crisp-radio-day-dish-bg);
-  border: 1px solid var(--crisp-radio-day-dish-border);
-  box-shadow: inset 1px 2px 5px rgba(0, 0, 0, 0.22), inset -1px -1px 2px rgba(255, 255, 255, 0.6);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 4px;
+  gap: 8px;
+  min-width: 72px;
+  border-radius: 14px;
   cursor: pointer;
-  transition: transform 0.15s ease, color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   user-select: none;
 }
-body.theme-dark .crisp-radio-pill-switch {
+.crisp-radio-pill-switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 92px;
+  margin: 24px 0;
+  border: 1px solid var(--crisp-radio-day-dish-border);
+  border-radius: 23px;
+  background: var(--crisp-radio-day-dish-bg);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+body.theme-dark .crisp-radio-pill-switch__track {
+  border-color: var(--crisp-radio-night-dish-border);
   background: var(--crisp-radio-night-dish-bg);
-  border: 1px solid var(--crisp-radio-night-dish-border);
-  box-shadow: inset 1px 2px 5px rgba(0, 0, 0, 0.65), inset -1px -1px 2px rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
 }
-.crisp-radio-pill-switch:hover {
-  transform: scale(1.03);
+.crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__track {
+  border-color: color-mix(in srgb, var(--crisp-radio-accent) 55%, var(--crisp-radio-day-dish-border));
+  background: color-mix(in srgb, var(--crisp-radio-accent) 38%, var(--crisp-radio-day-dish-bg));
 }
-.crisp-radio-pill-switch:active {
-  transform: translateY(1.5px);
+body.theme-dark .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__track {
+  border-color: color-mix(in srgb, var(--crisp-radio-accent) 45%, var(--crisp-radio-night-dish-border));
+  background: color-mix(in srgb, var(--crisp-radio-accent) 30%, var(--crisp-radio-night-dish-bg));
 }
-.crisp-radio-pill-switch__icon {
-  width: 28px;
-  height: 28px;
+.crisp-radio-pill-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--crisp-radio-day-knob-border);
   border-radius: 50%;
   background: var(--crisp-radio-day-knob-face);
-  border: 1px solid var(--crisp-radio-day-knob-border);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15), inset 0 1px 0 #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.15s ease, color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), inset 0 1px 0 #ffffff;
+  place-items: center;
+  transform: translateY(46px);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-body.theme-dark .crisp-radio-pill-switch__icon {
-  background: #25282d;
-  border: 1px solid #3a3f47;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+body.theme-dark .crisp-radio-pill-switch__thumb {
+  border-color: var(--crisp-radio-night-knob-border);
+  background: var(--crisp-radio-night-knob-face);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__thumb {
+  transform: none;
 }
 .crisp-radio-pill-switch__led {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #9ca3af;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  background: color-mix(in srgb, var(--crisp-radio-day-text-muted) 40%, transparent);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__led {
-  background: #22c55e;
-  box-shadow: 0 0 7px #22c55e;
-}
-.crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__icon {
-  border-color: #86efac;
-}
-.crisp-radio-pill-switch__text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
-.crisp-radio-pill-switch__label {
-  font-size: 9.5px;
-  font-weight: 800;
-  color: var(--crisp-radio-day-text-primary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-}
-body.theme-dark .crisp-radio-pill-switch__label {
-  color: var(--crisp-radio-night-text-primary);
-}
-.crisp-radio-pill-switch__sub {
-  font-size: 8px;
-  font-weight: 600;
-  color: var(--crisp-radio-day-text-muted);
-}
-body.theme-dark .crisp-radio-pill-switch__sub {
-  color: var(--crisp-radio-night-text-muted);
+  background: var(--crisp-radio-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--crisp-radio-accent) 60%, transparent);
 }
 
 /* 4. Reading Appearance Section: 4 Chunky Tactile Push Keys */
@@ -3663,22 +3781,6 @@ body.theme-dark .crisp-radio-pill-switch__sub {
   gap: 8px;
   padding-top: 2px;
 }
-.crisp-radio-appearance-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 2px;
-}
-.crisp-radio-appearance-title {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--crisp-radio-day-text-muted);
-  letter-spacing: 0.02em;
-}
-body.theme-dark .crisp-radio-appearance-title {
-  color: var(--crisp-radio-night-text-muted);
-}
-
 .crisp-radio-blocks {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -3704,10 +3806,6 @@ body.theme-dark .crisp-radio-block {
 }
 .crisp-radio-block:hover {
   transform: translateY(-1px);
-  border-color: #2563eb;
-}
-body.theme-dark .crisp-radio-block:hover {
-  border-color: #60a5fa;
 }
 .crisp-radio-block:active {
   transform: translateY(1.5px);
@@ -3730,14 +3828,13 @@ body.theme-dark .crisp-radio-block__led {
   background: color-mix(in srgb, var(--crisp-radio-night-text-muted) 35%, transparent);
 }
 .crisp-radio-block.is-changed .crisp-radio-block__led {
-  background: #f59e0b;
-  box-shadow: 0 0 4px #f59e0b;
+  background: var(--crisp-radio-accent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--crisp-radio-accent) 60%, transparent);
 }
 .crisp-radio-block__tag {
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--crisp-radio-day-text-muted);
-  letter-spacing: 0.03em;
 }
 body.theme-dark .crisp-radio-block__tag {
   color: var(--crisp-radio-night-text-muted);
@@ -3773,44 +3870,34 @@ body.theme-dark .crisp-radio-block__val {
 }
 
 /* Appearance Button on Left */
-.crisp-radio-appearance-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 8px 14px !important;
-  border-radius: 12px !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  user-select: none !important;
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
-  background: #ceccc5 !important;
-  border: 1px solid #aaa8a0 !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), inset 0 1px 0 #ffffff !important;
-  color: #373a3f !important;
+.crisp-radio-dialog button.crisp-radio-appearance-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  margin-left: -8px;
+  padding: 6px 8px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--crisp-radio-day-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
 }
-.crisp-radio-appearance-btn:hover {
-  background: #c3c1b9 !important;
-  color: #1a1c1e !important;
-  transform: translateY(-0.5px);
+body.theme-dark .crisp-radio-dialog button.crisp-radio-appearance-btn {
+  color: var(--crisp-radio-night-text-muted);
 }
-.crisp-radio-appearance-btn:active {
-  transform: translateY(1px) !important;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18) !important;
-}
-body.theme-dark .crisp-radio-appearance-btn {
-  background: #282b30 !important;
-  border: 1px solid #3a3e45 !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  color: #cdd3dc !important;
-}
-body.theme-dark .crisp-radio-appearance-btn:hover {
-  background: #31353c !important;
-  color: #ffffff !important;
+.crisp-radio-dialog button.crisp-radio-appearance-btn:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent) !important;
 }
 .crisp-radio-appearance-btn__icon {
-  font-size: 11.5px;
-  opacity: 0.8;
+  display: inline-flex;
+}
+.crisp-radio-appearance-btn__icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Cancel & Submit on Right */
@@ -3876,19 +3963,13 @@ body.theme-dark .crisp-radio-btn--submit:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 5px #22c55e;
+  background: var(--crisp-radio-accent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--crisp-radio-accent) 70%, transparent);
 }
 .crisp-radio-btn__key {
-  font-size: 10.5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-  opacity: 0.65;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.1);
-}
-.crisp-radio-btn--submit .crisp-radio-btn__key {
-  background: rgba(255, 255, 255, 0.18);
+  font-size: 11.5px;
+  font-weight: 500;
+  opacity: 0.6;
 }
 
 /* Radio dialog: isolate controls from legacy swatch/button styles. */
@@ -3905,19 +3986,20 @@ body.theme-dark .crisp-radio-btn--submit:hover {
   flex: 0 0 14px; width: 14px; height: 14px;
 }
 .crisp-radio-dialog .crisp-radio-dial-color-pip.is-selected .crisp-radio-dial-color-pip__core {
-  border-color: #fff;
+  border-color: transparent;
+  background-clip: border-box;
   box-shadow: 0 0 0 2px var(--crisp-radio-day-dish-bg), 0 0 0 3px var(--crisp-radio-day-text-primary);
 }
 body.theme-dark .crisp-radio-dialog .crisp-radio-dial-color-pip.is-selected .crisp-radio-dial-color-pip__core {
   box-shadow: 0 0 0 2px var(--crisp-radio-night-dish-bg), 0 0 0 3px var(--crisp-radio-night-text-primary);
 }
 .crisp-radio-dialog .crisp-radio-dial-tick.is-selected {
-  background: color-mix(in srgb, var(--crisp-radio-day-needle-tip) 12%, transparent);
-  border-color: color-mix(in srgb, var(--crisp-radio-day-needle-tip) 45%, transparent);
+  background: color-mix(in srgb, var(--crisp-radio-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--crisp-radio-accent) 45%, transparent);
 }
 body.theme-dark .crisp-radio-dialog .crisp-radio-dial-tick.is-selected {
-  background: color-mix(in srgb, var(--crisp-radio-night-needle-tip) 14%, transparent);
-  border-color: color-mix(in srgb, var(--crisp-radio-night-needle-tip) 45%, transparent);
+  background: color-mix(in srgb, var(--crisp-radio-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--crisp-radio-accent) 45%, transparent);
 }
 .crisp-radio-dialog :is(button, [tabindex="0"]):focus-visible {
   outline: 2px solid var(--interactive-accent); outline-offset: 3px;
@@ -3952,8 +4034,11 @@ body .modal.crisp-radio-dialog { max-height: calc(100dvh - 32px) !important; }
   .crisp-radio-dialog .crisp-radio-panel--color { grid-column: 2; grid-row: 1; }
   .crisp-radio-dialog .crisp-radio-pill-switch {
     grid-column: 1 / -1; grid-row: 2; justify-self: center;
-    width: auto; height: 44px; flex-direction: row; gap: 12px; padding: 6px 16px;
+    flex-direction: row; gap: 12px;
   }
+  .crisp-radio-dialog .crisp-radio-pill-switch__track { width: 72px; height: 38px; margin: 0; }
+  .crisp-radio-dialog .crisp-radio-pill-switch__thumb { width: 30px; height: 30px; transform: none; }
+  .crisp-radio-dialog .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__thumb { transform: translateX(34px); }
   .crisp-radio-dialog .crisp-radio-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crisp-radio-dialog .crisp-radio-footer__right { width: 100%; justify-content: flex-end; }
   .crisp-radio-dialog .crisp-radio-screen { padding: 10px; }
@@ -3980,8 +4065,12 @@ body.theme-dark .modal.crisp-ann-dialog.crisp-radio-dialog button.crisp-radio-bl
   border-color: var(--crisp-radio-night-block-border) !important;
   box-shadow: 0 3px 6px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.06) !important;
 }
+/* Outranks the theme rule that fills every modal field in translucent windows. */
+body .modal.crisp-ann-dialog.crisp-radio-dialog .crisp-radio-screen .crisp-radio-screen__body textarea.crisp-radio-screen__textarea {
+  background-color: transparent !important;
+}
 .crisp-radio-dialog .crisp-radio-block__top { width: 100%; }
-.crisp-radio-dialog .crisp-radio-block__val { text-align: center; }
+.crisp-radio-dialog .crisp-radio-block__val { text-align: start; }
 
 /* Brand header (logo, name, slogan) shared by all Crisp settings pages */
 .crisp-brand-header {
@@ -4047,7 +4136,7 @@ body .modal.crisp-ann-sheet-dialog {
   height: 180px;
   overflow: hidden;
   border-radius: 12px;
-  background-color: var(--background-secondary);
+  background-color: var(--background-primary);
   box-shadow: inset 0 0 0 1px var(--background-modifier-border);
   cursor: pointer;
   touch-action: none;
@@ -4074,13 +4163,21 @@ body .modal.crisp-ann-sheet-dialog {
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Side notes need room: slide the target away from the side the note sits on. */
-.crisp-ann-sheet__stage[data-place$="right"] .crisp-ann-sheet__paper {
-  transform: translateX(-20%);
+/* Slide the target away from its note, so the pair stays centered on the page. */
+.crisp-ann-sheet__stage {
+  --pair-x: 0%;
+  --pair-y: 0%;
 }
 
-.crisp-ann-sheet__stage[data-place$="left"] .crisp-ann-sheet__paper {
-  transform: translateX(20%);
+.crisp-ann-sheet__stage[data-place^="top"] { --pair-y: 13%; }
+.crisp-ann-sheet__stage[data-place^="bottom"] { --pair-y: -13%; }
+.crisp-ann-sheet__stage[data-place$="-right"] { --pair-x: -8%; }
+.crisp-ann-sheet__stage[data-place$="-left"] { --pair-x: 8%; }
+.crisp-ann-sheet__stage[data-place="right"] { --pair-x: -20%; }
+.crisp-ann-sheet__stage[data-place="left"] { --pair-x: 20%; }
+
+.crisp-ann-sheet__stage .crisp-ann-sheet__paper {
+  transform: translate(var(--pair-x), var(--pair-y));
 }
 
 .crisp-ann-sheet__paper .crisp-ann__target {
@@ -4109,11 +4206,11 @@ body .modal.crisp-ann-sheet-dialog {
 
 .crisp-ann-sheet__spot::after {
   position: absolute;
-  inset: 12px;
-  border: 1.5px solid var(--text-faint);
+  inset: 13px;
   border-radius: 50%;
+  background: var(--text-faint);
   content: "";
-  opacity: 0.7;
+  opacity: 0.45;
   transition: transform 160ms ease, opacity 160ms ease, background-color 160ms ease;
 }
 
@@ -4252,12 +4349,10 @@ body .modal.crisp-ann-sheet-dialog {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--background-modifier-border);
+  margin-top: 6px;
 }
 
-.crisp-ann-sheet__appearance {
+.crisp-ann-sheet button.crisp-ann-sheet__appearance {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4269,8 +4364,9 @@ body .modal.crisp-ann-sheet-dialog {
   border-radius: 6px;
   background: transparent !important;
   box-shadow: none !important;
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--font-ui-smaller);
+  font-weight: 400;
   cursor: pointer;
 }
 
@@ -4303,15 +4399,14 @@ body .modal.crisp-ann-sheet-dialog {
   background: none;
   box-shadow: none;
   color: inherit;
-  font-family: inherit;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 0.85em;
   opacity: 0.65;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .crisp-ann-sheet__spot:hover::after {
-    transform: scale(1.4);
-    background-color: var(--text-faint);
+    transform: scale(1.6);
     opacity: 1;
   }
 
@@ -4327,9 +4422,9 @@ body .modal.crisp-ann-sheet-dialog {
     color: var(--text-normal);
   }
 
-  .crisp-ann-sheet__appearance:hover {
+  .crisp-ann-sheet button.crisp-ann-sheet__appearance:hover {
     background: var(--background-modifier-hover) !important;
-    color: var(--text-muted);
+    color: var(--text-normal);
   }
 }
 
@@ -4340,6 +4435,10 @@ body.is-mobile .crisp-ann-sheet__kbd {
 @media (max-width: 480px) {
   .crisp-ann-sheet__stage {
     height: 156px;
+  }
+
+  .crisp-ann-sheet__colors {
+    gap: 0;
   }
 
   .crisp-ann-sheet__appearance-text {

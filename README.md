@@ -7,7 +7,7 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 - **Inline & Margin Layouts**: Display handwritten notes near target text or automatically layout them in reading margins.
 - **Hand-drawn Arrows & Spirals**: Choose from hand-drawn, coiled spiral, wavy, or straight connectors.
 - **Quick Annotation**: Add or edit annotations via hotkey, context menu, or command palette.
-- **Annotation Center**: Browse, search, edit, copy, highlight, or remove annotations, then jump directly to their targets.
+- **Annotation Center**: Browse, search, filter by color, recolor, edit, copy, highlight, or remove annotations, then jump directly to their targets.
 - **Active Recall**: Mask handwritten notes and reveal them on demand without changing the Markdown or page layout.
 - **Pure Markdown Storage**: Annotations are saved as standard Markdown syntax `==highlight=={ann note="..."}`.
 
@@ -59,8 +59,10 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 ## 标注中心与导出
 
 - 运行 `Crisp Annotations: Open annotation center`，可在右侧边栏切换查看“当前文档”或“整个仓库”的标注。
-- 全库模式支持搜索原文、标注内容和文件路径，也可以按颜色筛选；结果按文件分组，点击后会打开对应文章、滚动到原文位置并短暂高亮目标。
-- 鼠标移到任意标注上，可以直接编辑、开关原文高亮、复制“原文 + 标注”或删除标注；这些操作不要求先切回编辑模式。
+- 两种范围都能搜索原文和标注内容、按颜色筛选，全库还能搜文件路径；全库结果按文件分组，可以折叠。点击标注会打开对应文章、滚动到原文位置并短暂高亮目标。
+- 点标注前面的色点可以直接换颜色。列表右上角的按钮把当前列表（或筛选结果）复制成 Markdown 清单，全库清单带出处链接。
+- 在搜索框按 `↓` 进入列表，`↑` / `↓` 移动，Enter 跳转。
+- 鼠标移到任意标注上，可以直接编辑、开关原文高亮、复制“原文 + 标注”或删除标注（删除要点两次）；这些操作不要求先切回编辑模式。
 - 装了 Crisp Pulse 1.20.0 或更高版本时，还可以点羽毛按钮「记为想法」：批注、原文摘录和出处链接记成一条 Pulse 速记，之后在 Pulse 里转任务或笔记。同一条标注只记一次，再点会打开原来那条；停用 Annotations 后速记照样可读。
 - 草稿箱：选中正文后右键「移入草稿」（或运行命令「移入草稿」），这段文字从正文剪下，存进这篇笔记自己的草稿，不生成新文件。标注中心的「草稿」页签只显示当前笔记的草稿，可以插回光标处、复制或删除（删除要点两次）。草稿先写入插件数据并核对成功后才删除原文；笔记改名或移动后草稿跟着走，删除笔记不会清掉草稿。
 - 在阅读模式单击手写标注文字，或键盘聚焦后按 Enter / 空格，可遮罩或揭晓内容；双击或按 Shift+Enter 可编辑该条标注。
