@@ -3239,15 +3239,6 @@ body.theme-dark .crisp-radio-header__title {
   color: var(--crisp-radio-night-text-primary);
 }
 
-/* Speaker grille */
-.crisp-radio-header::after {
-  flex: 0 1 132px;
-  height: 18px;
-  background: radial-gradient(circle, currentColor 1.3px, transparent 1.7px) 0 0 / 6px 6px;
-  content: "";
-  opacity: 0.2;
-}
-
 /* 2. Note Screen (LCD Cassette Window) */
 .crisp-radio-screen {
   background: var(--crisp-radio-day-lcd-bg);
@@ -3268,7 +3259,7 @@ body.theme-dark .crisp-radio-screen {
 
 .crisp-radio-screen__top {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
@@ -3279,29 +3270,111 @@ body.theme-dark .crisp-radio-screen {
 body.theme-dark .crisp-radio-screen__top {
   color: var(--crisp-radio-night-lcd-faint);
 }
-.crisp-radio-screen__top {
-  gap: 16px;
-}
-.crisp-radio-screen__mode {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .crisp-radio-screen__rec {
-  color: var(--crisp-radio-day-lcd-faint);
-  transition: color 0.15s ease;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 .crisp-radio-screen__rec.is-active {
-  color: #c45a38;
+  background: #c45a38;
+  opacity: 1;
 }
 body.theme-dark .crisp-radio-screen__rec.is-active {
-  color: #34d399;
-  text-shadow: 0 0 6px rgba(52, 211, 153, 0.4);
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.4);
 }
 
 .crisp-radio-screen__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 14px;
   width: 100%;
+}
+
+/* Live preview on the right half of the LCD; the pair shifts so target and label stay centred together. */
+.crisp-radio-preview {
+  --pair-x: 0px;
+  --pair-y: 0px;
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  border-left: 1px dashed color-mix(in srgb, var(--crisp-radio-day-lcd-faint) 40%, transparent);
+}
+body.theme-dark .crisp-radio-preview {
+  border-left-color: color-mix(in srgb, var(--crisp-radio-night-lcd-faint) 50%, transparent);
+}
+.crisp-radio-preview[data-place^="top"] { --pair-y: 26px; }
+.crisp-radio-preview[data-place^="bottom"] { --pair-y: -26px; }
+.crisp-radio-preview[data-place$="-right"] { --pair-x: -14px; }
+.crisp-radio-preview[data-place$="-left"] { --pair-x: 14px; }
+.crisp-radio-preview[data-place="right"] { --pair-x: -56px; }
+.crisp-radio-preview[data-place="left"] { --pair-x: 56px; }
+/* Phones and narrow windows draw side notes diagonally below the target. */
+body.is-mobile .crisp-radio-preview[data-place="right"] { --pair-x: -14px; --pair-y: -26px; }
+body.is-mobile .crisp-radio-preview[data-place="left"] { --pair-x: 14px; --pair-y: -26px; }
+@media (max-width: 700px) {
+  .crisp-radio-preview[data-place="right"] { --pair-x: -14px; --pair-y: -26px; }
+  .crisp-radio-preview[data-place="left"] { --pair-x: 14px; --pair-y: -26px; }
+}
+.crisp-radio-preview__paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(var(--pair-x), var(--pair-y)) scale(0.82);
+  color: var(--crisp-radio-day-lcd-text);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.theme-dark .crisp-radio-preview__paper {
+  color: var(--crisp-radio-night-lcd-text);
+}
+.crisp-radio-preview .crisp-ann__label {
+  white-space: nowrap;
+}
+.crisp-radio-preview .crisp-ann__label.is-placeholder {
+  opacity: 0.45;
+}
+@media (max-width: 520px) {
+  .crisp-radio-screen__body { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .crisp-radio-preview { border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crisp-radio-preview__paper { transition: none; }
+}
+
+/* Shown when a dialog reopens with a note that was closed before it was submitted. */
+.crisp-ann-restored {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.crisp-ann-restored button.crisp-ann-restored__discard {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.crisp-radio-screen__top .crisp-ann-restored {
+  color: inherit;
+  font: inherit;
 }
 /* Textarea with clean padding to avoid clipping top-left rounded border */
 .crisp-radio-screen__textarea {
@@ -3869,33 +3942,66 @@ body.theme-dark .crisp-radio-block__val {
   gap: 10px !important;
 }
 
-/* Appearance Button on Left */
+/* Scope note and settings gear under the four keys */
+.crisp-radio-appearance-scope {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 2px;
+  color: var(--crisp-radio-day-text-muted);
+  font-size: 11px;
+}
+body.theme-dark .crisp-radio-appearance-scope {
+  color: var(--crisp-radio-night-text-muted);
+}
 .crisp-radio-dialog button.crisp-radio-appearance-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  cursor: pointer;
+}
+.crisp-radio-dialog button.crisp-radio-appearance-btn:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+.crisp-radio-appearance-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Two-click delete while editing, shared by both dialogs */
+.modal button.crisp-ann-delete {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   height: auto;
-  margin-left: -8px;
   padding: 6px 8px;
   border: 0 !important;
   border-radius: 8px;
   background: transparent !important;
   box-shadow: none !important;
-  color: var(--crisp-radio-day-text-muted);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 }
-body.theme-dark .crisp-radio-dialog button.crisp-radio-appearance-btn {
-  color: var(--crisp-radio-night-text-muted);
+.modal button.crisp-ann-delete:is(:hover, .is-confirming) {
+  color: var(--text-error);
 }
-.crisp-radio-dialog button.crisp-radio-appearance-btn:hover {
-  background: color-mix(in srgb, currentColor 10%, transparent) !important;
+.crisp-radio-dialog button.crisp-ann-delete {
+  margin-left: -8px;
 }
-.crisp-radio-appearance-btn__icon {
+.crisp-ann-delete__icon {
   display: inline-flex;
 }
-.crisp-radio-appearance-btn__icon svg {
+.crisp-ann-delete__icon svg {
   width: 14px;
   height: 14px;
 }
@@ -4007,11 +4113,13 @@ body.theme-dark .crisp-radio-dialog .crisp-radio-dial-tick.is-selected {
 body .crisp-radio-dialog .crisp-radio-screen__textarea {
   border-radius: 7px; font-weight: 500 !important; user-select: text;
 }
-body .crisp-radio-dialog .crisp-radio-screen__textarea:focus {
+/* Repeated class: themes and snippets restyle every modal field with !important, the LCD keeps its own look. */
+body .modal.crisp-radio-dialog .crisp-radio-screen .crisp-radio-screen__textarea.crisp-radio-screen__textarea { background-color: transparent !important; padding: 4px 8px !important; }
+body .modal.crisp-radio-dialog .crisp-radio-screen .crisp-radio-screen__textarea.crisp-radio-screen__textarea:focus {
   outline: 1px solid var(--crisp-radio-day-lcd-border) !important;
-  outline-offset: 2px; box-shadow: none !important; background-color: transparent !important;
+  outline-offset: 2px; box-shadow: none !important;
 }
-body.theme-dark .crisp-radio-dialog .crisp-radio-screen__textarea:focus { outline-color: #72977a !important; }
+body.theme-dark .modal.crisp-radio-dialog .crisp-radio-screen .crisp-radio-screen__textarea.crisp-radio-screen__textarea:focus { outline-color: #72977a !important; }
 body.theme-dark .crisp-radio-dialog { --crisp-radio-night-lcd-faint: #8fa995; }
 .crisp-radio-dialog .crisp-radio-block {
   display: flex; flex-direction: column; height: auto; min-width: 0;
