@@ -4635,3 +4635,52 @@ body.is-mobile .crisp-ann-sheet__kbd {
   width: 14px;
   height: 14px;
 }
+
+/* Highlights only: the whole reading view fades, highlights and annotations stay lit.
+   Colors only, so nothing moves when it is switched. */
+.crisp-ann-highlights-only .markdown-preview-sizer {
+  color: color-mix(in srgb, var(--text-normal) 36%, transparent);
+}
+
+.crisp-ann-highlights-only .markdown-preview-sizer :not(mark, mark *, .crisp-ann, .crisp-ann *) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentcolor !important;
+}
+
+.crisp-ann-highlights-only .markdown-preview-sizer :is(mark, .crisp-ann):not(mark mark, .crisp-ann .crisp-ann, .crisp-ann mark) {
+  color: var(--text-normal);
+  -webkit-text-fill-color: currentcolor;
+}
+
+.crisp-ann-highlights-only .markdown-preview-sizer li::marker {
+  color: inherit !important;
+}
+
+/* The external-link icon is a background image, so the link fades as a whole. */
+.crisp-ann-highlights-only .markdown-preview-sizer .external-link:not(mark *, .crisp-ann *, :has(mark, .crisp-ann)) {
+  color: var(--text-normal) !important;
+  opacity: 0.36;
+}
+
+.crisp-ann-highlights-only .markdown-preview-sizer :is(img, svg, video, iframe, canvas, hr, .list-bullet, input[type="checkbox"], .callout-icon):not(mark *, .crisp-ann *) {
+  opacity: 0.36;
+}
+
+.crisp-ann-sweep {
+  background-color: transparent !important;
+  background-image: linear-gradient(var(--crisp-ann-sweep-color), var(--crisp-ann-sweep-color)) !important;
+  background-repeat: no-repeat !important;
+  background-size: 0% 100%;
+  animation: crisp-ann-sweep 350ms cubic-bezier(0.23, 1, 0.32, 1) var(--crisp-ann-sweep-delay, 0ms) both;
+}
+
+@keyframes crisp-ann-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crisp-ann-highlights-only .markdown-preview-sizer {
+    transition: color 200ms ease;
+  }
+}
