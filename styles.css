@@ -59,9 +59,46 @@
 }
 
 .markdown-rendered .crisp-ann--no-mark .crisp-ann__target,
-.markdown-preview-view .crisp-ann--no-mark .crisp-ann__target {
+.markdown-preview-view .crisp-ann--no-mark .crisp-ann__target,
+.markdown-rendered .crisp-ann--ink .crisp-ann__target,
+.markdown-preview-view .crisp-ann--ink .crisp-ann__target {
   background: transparent !important;
   box-shadow: none;
+}
+
+/* Pen strokes: one stretched drawing per target, or one line per row once the target wraps. */
+.crisp-ann--circle:not(.crisp-ann--ink-wrapped) {
+  padding: 0 0.4em;
+}
+
+.crisp-ann__ink {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--crisp-ann-color);
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.crisp-ann--circle:not(.crisp-ann--ink-wrapped) > .crisp-ann__ink {
+  top: -0.08em;
+  left: -0.12em;
+  width: calc(100% + 0.24em);
+  height: calc(100% + 0.16em);
+}
+
+.crisp-ann--underline:not(.crisp-ann--ink-wrapped) > .crisp-ann__ink {
+  top: auto;
+  bottom: 0.08em;
+  bottom: calc((1lh - 1.3em) / 2 - 0.12em);
+  height: 4px;
 }
 
 .crisp-ann__label {
@@ -457,9 +494,21 @@ body[data-crisp-ann-recall="true"] .crisp-ann__label.is-revealed {
   --crisp-ann-editor-color: var(--crisp-ann-custom-color, #3b82f6);
 }
 
-.crisp-ann-editor-target--no-mark {
+body .crisp-ann-editor-target.crisp-ann-editor-target--no-mark,
+body .crisp-ann-editor-target.crisp-ann-editor-target--circle,
+body .crisp-ann-editor-target.crisp-ann-editor-target--underline {
   background: transparent !important;
   box-shadow: none;
+}
+
+body .crisp-ann-editor-target.crisp-ann-editor-target--circle {
+  border-radius: 1em;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--crisp-ann-editor-color) 75%, transparent);
+}
+
+body .crisp-ann-editor-target.crisp-ann-editor-target--underline {
+  text-decoration: underline 1.5px color-mix(in srgb, var(--crisp-ann-editor-color) 80%, transparent);
+  text-underline-offset: 0.25em;
 }
 
 .crisp-ann-editor-badge {
@@ -1971,6 +2020,20 @@ body.is-mobile .crisp-ann-margin-connectors {
 
   .crisp-ann-margin-connectors {
     display: none !important;
+  }
+
+  /* Print reflows without a layout pass, so underlines fall back to the text's own. */
+  .crisp-ann--underline > .crisp-ann__ink,
+  .crisp-ann--ink-long > .crisp-ann__ink,
+  .crisp-ann--ink-wrapped > .crisp-ann__ink {
+    display: none;
+  }
+
+  .crisp-ann--underline .crisp-ann__target,
+  .crisp-ann--ink-long .crisp-ann__target,
+  .crisp-ann--ink-wrapped .crisp-ann__target {
+    text-decoration: underline 1.5px var(--crisp-ann-color);
+    text-underline-offset: 0.2em;
   }
 
   /* Also handle margin notes that use the alternative class name */
@@ -3813,6 +3876,7 @@ body.theme-dark .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__tra
   background: color-mix(in srgb, var(--crisp-radio-accent) 30%, var(--crisp-radio-night-dish-bg));
 }
 .crisp-radio-pill-switch__thumb {
+  --mark-travel: calc(var(--mark-step, 3) / 3);
   position: absolute;
   top: 3px;
   left: 3px;
@@ -3824,16 +3888,13 @@ body.theme-dark .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__tra
   background: var(--crisp-radio-day-knob-face);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), inset 0 1px 0 #ffffff;
   place-items: center;
-  transform: translateY(46px);
+  transform: translateY(calc(46px * var(--mark-travel)));
   transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 body.theme-dark .crisp-radio-pill-switch__thumb {
   border-color: var(--crisp-radio-night-knob-border);
   background: var(--crisp-radio-night-knob-face);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-.crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__thumb {
-  transform: none;
 }
 .crisp-radio-pill-switch__led {
   width: 8px;
@@ -4145,8 +4206,7 @@ body .modal.crisp-radio-dialog { max-height: calc(100dvh - 32px) !important; }
     flex-direction: row; gap: 12px;
   }
   .crisp-radio-dialog .crisp-radio-pill-switch__track { width: 72px; height: 38px; margin: 0; }
-  .crisp-radio-dialog .crisp-radio-pill-switch__thumb { width: 30px; height: 30px; transform: none; }
-  .crisp-radio-dialog .crisp-radio-pill-switch.is-active .crisp-radio-pill-switch__thumb { transform: translateX(34px); }
+  .crisp-radio-dialog .crisp-radio-pill-switch__thumb { width: 30px; height: 30px; transform: translateX(calc(34px * (1 - var(--mark-travel)))); }
   .crisp-radio-dialog .crisp-radio-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .crisp-radio-dialog .crisp-radio-footer__right { width: 100%; justify-content: flex-end; }
   .crisp-radio-dialog .crisp-radio-screen { padding: 10px; }
@@ -4431,25 +4491,54 @@ body .modal.crisp-ann-sheet-dialog {
   pointer-events: none;
 }
 
-.crisp-ann-sheet__mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+.crisp-ann-sheet__marks {
+  display: flex;
+  gap: 2px;
+}
+
+.crisp-ann-sheet button.crisp-ann-sheet__mark {
+  display: grid;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
+  line-height: 1.4;
   cursor: pointer;
-  user-select: none;
+  place-items: center;
 }
 
-.crisp-ann-sheet__mark:focus-visible {
+.crisp-ann-sheet button.crisp-ann-sheet__mark[aria-pressed="true"] {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.crisp-ann-sheet button.crisp-ann-sheet__mark:focus-visible {
   outline: 2px solid var(--interactive-accent);
-  outline-offset: 3px;
+  outline-offset: 1px;
 }
 
-.crisp-ann-sheet__mark .checkbox-container {
-  flex-shrink: 0;
-  pointer-events: none;
+.crisp-ann-sheet__mark-glyph {
+  padding: 0 3px;
+}
+
+.crisp-ann-sheet__mark[data-mark="highlight"] .crisp-ann-sheet__mark-glyph {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-accent) 24%, transparent);
+}
+
+.crisp-ann-sheet__mark[data-mark="circle"] .crisp-ann-sheet__mark-glyph {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+
+.crisp-ann-sheet__mark[data-mark="underline"] .crisp-ann-sheet__mark-glyph {
+  text-decoration: underline 1.5px;
+  text-underline-offset: 3px;
 }
 
 .crisp-ann-sheet__footer {
@@ -4526,7 +4615,7 @@ body .modal.crisp-ann-sheet-dialog {
     transform: scale(1.12);
   }
 
-  .crisp-ann-sheet__mark:hover {
+  .crisp-ann-sheet button.crisp-ann-sheet__mark:hover {
     color: var(--text-normal);
   }
 

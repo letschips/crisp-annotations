@@ -81,7 +81,7 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 
 - `place`: `top`、`top-right`、`right`、`bottom-right`、`bottom`、`bottom-left`、`left`、`top-left`
 - `color`: `neutral`、`amber`、`orange`、`blue`、`green`、`red`、`purple`、`rainbow`、`custom`
-- `mark`: `on` 或 `off`
+- `mark`: `on`（高亮）、`circle`（圈）、`underline`（下划线）或 `off`。圈住的文字换行时自动改为逐行下划线
 
 手写语法省略字段时，默认是 `place=bottom color=neutral mark=on`。通过命令新建时使用插件设置中的默认值。
 
