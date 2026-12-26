@@ -30,6 +30,8 @@ SOFTWARE.
 
 The bundled `assets/ShantellSans-Variable.ttf` comes from the [Google Fonts Shantell Sans directory](https://github.com/google/fonts/tree/main/ofl/shantellsans).
 
+`styles.css` embeds a subset of the same font (Latin and Cyrillic, weight axis only), produced by `scripts/embed-font.py`.
+
 Copyright 2022 The Shantell Sans Project Authors
 
 Licensed under the SIL Open Font License, Version 1.1. The complete license is bundled as `assets/OFL.txt`.
