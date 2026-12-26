@@ -2963,6 +2963,67 @@ body.is-mobile .crisp-ann-margin-connectors {
   gap: 0.6rem;
 }
 
+.crisp-ann-pulse-modal {
+  max-width: 460px;
+}
+
+.crisp-ann-pulse-modal__title {
+  margin: 0 0 12px;
+  font-size: var(--font-ui-medium);
+}
+
+.crisp-ann-pulse-modal__label,
+.crisp-ann-pulse-modal__meta {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.crisp-ann-pulse-modal__text {
+  max-height: 9em;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+  line-height: 1.55;
+}
+
+.crisp-ann-pulse-modal__text + .crisp-ann-pulse-modal__label {
+  margin-top: 14px;
+}
+
+.crisp-ann-pulse-modal .crisp-ann-pulse-modal__card {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  box-shadow: none;
+  color: var(--text-normal);
+  text-align: start;
+  white-space: normal;
+}
+
+.crisp-ann-pulse-modal .crisp-ann-pulse-modal__card.is-selected {
+  border-color: var(--interactive-accent);
+}
+
+.crisp-ann-pulse-modal__hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.crisp-ann-pulse-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .crisp-ann-quick-modal__error {
   min-height: 1.25rem;
   margin: 0 0 0.55rem;
