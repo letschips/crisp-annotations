@@ -27,7 +27,7 @@ Adds hand-drawn arrows and handwritten-style notes to inline Markdown highlights
 ## Developer Policy & Network Disclosure
 
 - **License Activation**: Crisp Annotations requires a Crisp Suite / Crisp Annotations license code. Without activation, annotations are not rendered, the annotation center shows only an activation card, and annotation commands are unavailable; the annotation syntax stays in your notes as plain Markdown.
-- **Network Requests**: When validating a license code, an HTTPS request is sent to `https://license.letschips.xyz/api/verify-device` to verify the license and register the vault and device. Online verification sends the license key, plugin ID, vault ID when available, and device identifier to verify the license and its seats. The verification request does not include note content. If offline, the plugin falls back to local offline Ed25519 cryptographic verification. No vault note contents or private data are ever sent over the network.
+- **Network Requests**: When validating a license code, an HTTPS request is sent to `https://license.letschips.xyz/api/verify-device` to verify the license and register the vault and device. Online verification sends the license key, plugin ID, vault ID when available, and device identifier to verify the license and its seats. The verification request does not include note content. The first activation needs an internet connection. After that, this device works offline for up to 45 days, and going online once renews it. No vault note contents or private data are ever sent over the network.
 
 ---
 
